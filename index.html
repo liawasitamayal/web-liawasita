@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lia Wasita Make Up | Professional Makeup Artist Kotabumi &amp; Lampung</title>
+<meta content="Professional Makeup Artist di Kotabumi, Lampung Utara sejak 2016. Melayani Wedding Makeup Adat &amp; Modern, Engagement, Graduation, dan Private Class." name="description"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            ivory: {
+              bg: '#FAF7F2',
+              card: '#F2ECE3',
+              border: '#E5DCCF',
+              text: '#2B2420',
+              muted: '#6E625B'
+            },
+            lux: {
+              bg: '#0E0D0C',
+              card: '#181614',
+              border: '#2E2922',
+              gold: '#C9A24B',
+              goldLight: '#EAD39C',
+              text: '#F7F5F0',
+              muted: '#A8A096'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-ivory-bg text-ivory-text font-sans antialiased selection:bg-lux-gold selection:text-lux-bg">
+<!-- NAVBAR (IVORY & GOLD) -->
+<header class="sticky top-0 z-50 bg-ivory-bg/95 backdrop-blur-md border-b border-ivory-border">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+<a class="flex items-center gap-3" href="#">
+<img alt="Lia Wasita Logo" class="h-12 w-auto object-contain" onerror="this.style.display='none'" src="logo.png"/>
+<div>
+<span class="font-serif text-xl sm:text-2xl font-bold tracking-wider text-ivory-text block leading-none" data-teks="atas_1">LIA WASITA</span>
+<span class="text-[10px] tracking-[0.25em] uppercase text-lux-gold font-semibold" data-teks="atas_2">Professional Makeup Artist</span>
+</div>
+</a>
+<nav class="hidden md:flex items-center gap-7 text-sm font-medium text-ivory-muted">
+<a class="hover:text-ivory-text transition" data-teks="atas_3" href="#portofolio">Portofolio</a>
+<a class="hover:text-ivory-text transition" data-teks="atas_4" href="#pricelist">Wedding Price List</a>
+<a class="hover:text-ivory-text transition" data-teks="atas_5" href="#private-class">Private Class</a>
+<a class="hover:text-ivory-text transition" data-teks="atas_6" href="#tnc">Syarat &amp; Ketentuan</a>
+<a class="hover:text-ivory-text transition" data-teks="atas_7" href="#testimoni">Kirim Ulasan</a>
+</nav>
+<button class="bg-lux-bg text-lux-goldLight text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-full hover:bg-lux-gold hover:text-lux-bg transition shadow-sm cursor-pointer" data-teks="atas_8" onclick="openLeadModal('Konsultasi Umum &amp; Cek Jadwal')" type="button">
+        Chat Admin WA
+      </button>
+</div>
+</header>
+<!-- HERO SECTION (WARM IVORY) -->
+<section class="relative overflow-hidden py-14 sm:py-20">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-12 items-center">
+<div class="space-y-6 text-center md:text-left">
+<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-ivory-card border border-ivory-border text-ivory-muted text-xs font-semibold tracking-widest uppercase">
+<span class="text-lux-gold">✦</span> <span data-teks="utama_1">Sejak 2016 • 100+ Klien</span> </div>
+<h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-ivory-text"> <span data-teks="utama_2">Soft Glam &amp; Adat Elegansi untuk</span> <span class="italic text-lux-gold" data-teks="utama_3">Hari Pentingmu.</span>
+</h1>
+<p class="text-ivory-muted text-sm sm:text-base leading-relaxed max-w-lg mx-auto md:mx-0" data-teks="utama_4">
+          Menghadirkan riasan pengantin adat Lampung maupun modern yang flawless, tahan lama, dan menonjolkan karakter kecantikan alami Anda. Berbasis di Kotabumi, melayani seluruh Lampung dan luar kota.
+        </p>
+<div class="flex flex-col sm:flex-row gap-3.5 justify-center md:justify-start pt-2">
+<button class="bg-lux-bg text-lux-goldLight font-semibold px-7 py-3.5 rounded-full hover:bg-lux-gold hover:text-lux-bg transition shadow-md text-sm text-center cursor-pointer" data-teks="utama_5" onclick="openLeadModal('Cek Jadwal &amp; Booking Makeup')" type="button">
+            Cek Jadwal &amp; Booking via WA
+          </button>
+<a class="bg-white border border-ivory-border text-ivory-text font-semibold px-7 py-3.5 rounded-full hover:bg-ivory-card transition text-sm text-center" data-teks="utama_6" href="#pricelist">
+            Lihat Paket Harga
+          </a>
+</div>
+</div>
+<div class="relative">
+<div class="aspect-[4/5] max-w-md mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
+<img alt="Lia Wasita Bridal Makeup" class="w-full h-full object-cover" id="fotoUtama" src="utama.jpg" style="transition:opacity .6s"/>
+</div>
+<div class="hidden sm:block absolute -bottom-4 left-4 lg:left-8 bg-white/95 backdrop-blur px-5 py-3.5 rounded-2xl shadow-lg border border-ivory-border">
+<p class="font-serif text-lg font-bold text-ivory-text" data-teks="utama_7">Kotabumi &amp; Luar Kota</p>
+<p class="text-xs text-ivory-muted" data-teks="utama_8">By Appointment • DP Min. Rp1.000.000</p>
+</div>
+</div>
+</div>
+</section>
+<!-- PORTOFOLIO (WARM IVORY) -->
+<section class="py-16 sm:py-20 bg-white border-t border-ivory-border" id="portofolio">
+<div class="max-w-6xl mx-auto px-4 sm:px-6">
+<div class="text-center max-w-2xl mx-auto mb-12">
+<span class="text-xs font-bold tracking-[0.25em] uppercase text-lux-gold" data-teks="portofolio_1">Galeri Karya</span>
+<h2 class="font-serif text-3xl sm:text-4xl font-bold text-ivory-text mt-2" data-teks="portofolio_2">Portofolio Riasan</h2>
+<p class="text-ivory-muted text-sm mt-2" data-teks="portofolio_3">Sentuhan riasan detail dengan complexion matang dan awet untuk berbagai momen spesial Anda.</p>
+</div>
+<div class="grid sm:grid-cols-3 gap-6" id="gridPorto">
+<div class="group rounded-2xl overflow-hidden bg-ivory-bg border border-ivory-border shadow-sm">
+<div class="aspect-[3/4] overflow-hidden">
+<img alt="Wedding Makeup" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" src="foto1.jpg"/>
+</div>
+<div class="p-5">
+<h3 class="font-serif text-2xl font-bold text-ivory-text">Wedding Makeup</h3>
+<p class="text-xs text-ivory-muted mt-1">Riasan pengantin adat Lampung &amp; hijab modern lengkap dengan retouch.</p>
+</div>
+</div>
+<div class="group rounded-2xl overflow-hidden bg-ivory-bg border border-ivory-border shadow-sm">
+<div class="aspect-[3/4] overflow-hidden">
+<img alt="Engagement Makeup" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" src="foto2.jpg"/>
+</div>
+<div class="p-5">
+<h3 class="font-serif text-2xl font-bold text-ivory-text">Engagement &amp; Prewedding</h3>
+<p class="text-xs text-ivory-muted mt-1">Tampilan soft glam elegan yang fotogenik untuk momen lamaran dan sesi foto.</p>
+</div>
+</div>
+<div class="group rounded-2xl overflow-hidden bg-ivory-bg border border-ivory-border shadow-sm">
+<div class="aspect-[3/4] overflow-hidden">
+<img alt="Graduation Makeup" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" src="foto3.jpg"/>
+</div>
+<div class="p-5">
+<h3 class="font-serif text-2xl font-bold text-ivory-text">Graduation &amp; Party</h3>
+<p class="text-xs text-ivory-muted mt-1">Riasan segar, ringan, dan tahan seharian untuk acara wisuda dan pesta.</p>
+</div>
+</div>
+</div>
+<div class="text-center mt-10">
+<a class="inline-flex items-center gap-2 text-sm font-semibold text-lux-gold hover:text-ivory-text transition" data-teks="portofolio_4" href="https://www.instagram.com/liawasita_90/" target="_blank">
+          Lihat portofolio lainnya di Instagram @liawasita_90 →
+        </a>
+</div>
+</div>
+</section>
+<section class="hidden py-16 bg-ivory-bg border-t border-ivory-border" id="video">
+<div class="max-w-5xl mx-auto px-4 sm:px-6">
+<h2 class="font-serif text-3xl sm:text-4xl font-bold text-center text-ivory-text mb-10" data-teks="video_1">Video Makeup</h2>
+<div class="grid sm:grid-cols-3 gap-6" id="gridVideo"></div>
+</div>
+</section>
+<!-- WEDDING PRICE LIST (LUXURY BLACK & GOLD) -->
+<section class="py-16 sm:py-24 bg-lux-bg text-lux-text" id="pricelist">
+<div class="max-w-5xl mx-auto px-4 sm:px-6">
+<div class="text-center max-w-2xl mx-auto mb-12">
+<span class="text-xs font-semibold tracking-[0.25em] uppercase text-lux-gold" data-teks="pricelist_1">Katalog Paket VIP</span>
+<h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mt-2" data-teks="pricelist_2">Wedding Price List</h2>
+<p class="text-lux-muted text-sm mt-2" data-teks="pricelist_3">Harga paket khusus wilayah Kotabumi. Acara luar kota dikenakan biaya transport sesuai jarak.</p>
+</div>
+<div class="grid md:grid-cols-2 gap-8 items-stretch">
+<!-- PAKET 1: MAKEUP ONLY -->
+<div class="bg-lux-card rounded-3xl p-8 border border-lux-border flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start gap-4">
+<div>
+<span class="text-xs font-semibold uppercase tracking-wider text-lux-muted" data-teks="pricelist_4">Paket 01</span>
+<h3 class="font-serif text-3xl font-bold text-white mt-1" data-teks="pricelist_5">Makeup Only</h3>
+</div>
+<span class="bg-lux-bg border border-lux-gold/30 text-lux-goldLight text-xs font-semibold px-3 py-1 rounded-full" data-teks="pricelist_6">Kotabumi</span>
+</div>
+<div class="mt-4 pb-6 border-b border-lux-border">
+<span class="font-serif text-4xl font-bold text-lux-gold" data-teks="pricelist_7">Rp 5.000.000</span>
+</div>
+<ul class="mt-6 space-y-3 text-sm text-lux-text/90">
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <span data-teks="pricelist_8">Makeup pengantin</span></li>
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <span data-teks="pricelist_9">Retouch 1x</span></li>
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <span data-teks="pricelist_10">Hijab style pengantin</span></li>
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <span data-teks="pricelist_11">Makeup 2 Ibu Pengantin (satu lokasi dengan pengantin)</span></li>
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <span data-teks="pricelist_12">Melati pengantin 1 set (Sepasang)</span></li>
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <span data-teks="pricelist_13">Softlens (normal)</span></li>
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <span data-teks="pricelist_14">Handbouquet</span></li>
+</ul>
+</div>
+<div class="mt-8 pt-6 border-t border-lux-border">
+<button class="block w-full text-center bg-lux-bg border border-lux-gold/50 text-lux-goldLight font-semibold py-3.5 rounded-full hover:bg-lux-gold hover:text-lux-bg transition text-sm cursor-pointer" data-teks="pricelist_15" onclick="openLeadModal('Wedding - Makeup Only')" type="button">
+              Pilih Paket Makeup Only
+            </button>
+</div>
+</div>
+<!-- PAKET 2: MAKEUP & ATTIRE -->
+<div class="bg-lux-card rounded-3xl p-8 border-2 border-lux-gold shadow-xl shadow-lux-gold/10 flex flex-col justify-between relative">
+<div class="absolute -top-3.5 right-6 bg-lux-gold text-lux-bg text-[11px] font-bold uppercase tracking-wider px-3.5 py-1 rounded-full" data-teks="pricelist_16">
+            All-In Favorit
+          </div>
+<div>
+<div class="flex justify-between items-start gap-4">
+<div>
+<span class="text-xs font-semibold uppercase tracking-wider text-lux-gold" data-teks="pricelist_17">Paket 02</span>
+<h3 class="font-serif text-3xl font-bold text-white mt-1" data-teks="pricelist_18">Makeup &amp; Attire</h3>
+</div>
+<span class="bg-lux-bg border border-lux-gold/30 text-lux-goldLight text-xs font-semibold px-3 py-1 rounded-full" data-teks="pricelist_19">Kotabumi</span>
+</div>
+<div class="mt-4 pb-6 border-b border-lux-border">
+<span class="font-serif text-4xl font-bold text-lux-gold" data-teks="pricelist_20">Rp 10.000.000</span>
+</div>
+<ul class="mt-6 space-y-3 text-sm text-lux-text/90">
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <span data-teks="pricelist_21">Makeup pengantin &amp; Retouch 1x</span></li>
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <span data-teks="pricelist_22">Hijab style pengantin</span></li>
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <span data-teks="pricelist_23">Makeup 2 Ibu Pengantin (satu lokasi dengan pengantin)</span></li>
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <span data-teks="pricelist_24">Melati 1 set (Sepasang), Softlens (normal), Handbouquet</span></li>
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <strong class="text-white" data-teks="pricelist_25">Baju pengantin adat / modern 2 pasang</strong></li>
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <strong class="text-white" data-teks="pricelist_26">Siger / Aksesoris adat / modern 2 set</strong></li>
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <strong class="text-white" data-teks="pricelist_27">Beskap Bapak 2 set</strong></li>
+<li class="flex items-start gap-2.5"><span class="text-lux-gold font-bold">✓</span> <strong class="text-white" data-teks="pricelist_28">Kebaya Ibu 2 set &amp; Kain Ibu 2 set</strong></li>
+</ul>
+</div>
+<div class="mt-8 pt-6 border-t border-lux-border">
+<button class="block w-full text-center bg-lux-gold text-lux-bg font-semibold py-3.5 rounded-full hover:bg-lux-goldLight transition text-sm shadow-md cursor-pointer" data-teks="pricelist_29" onclick="openLeadModal('Wedding - Makeup &amp; Attire')" type="button">
+              Pilih Paket Makeup &amp; Attire
+            </button>
+</div>
+</div>
+</div>
+<!-- LAYANAN NON-WEDDING -->
+<div class="mt-8 bg-lux-card rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 border border-lux-gold/25">
+<div>
+<h4 class="font-serif text-2xl font-bold text-lux-goldLight" data-teks="pricelist_30">Butuh Makeup Engagement, Prewedding, Wisuda, atau Party?</h4>
+<p class="text-xs sm:text-sm text-lux-muted mt-1" data-teks="pricelist_31">Konsultasikan jadwal, jenis acara, dan lokasi Anda langsung bersama Admin kami.</p>
+</div>
+<button class="shrink-0 bg-lux-bg text-lux-gold border border-lux-gold/40 font-semibold px-6 py-3 rounded-full hover:bg-lux-gold hover:text-lux-bg transition text-sm cursor-pointer" data-teks="pricelist_32" onclick="openLeadModal('Paket Non-Wedding (Engagement / Wisuda / Party)')" type="button">
+          Tanya Paket Non-Wedding
+        </button>
+</div>
+</div>
+</section>
+<!-- PRIVATE CLASS (LUXURY BLACK & GOLD) -->
+<section class="py-16 sm:py-20 bg-lux-card text-lux-text border-t border-lux-border" id="private-class">
+<div class="max-w-5xl mx-auto px-4 sm:px-6">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-lux-border">
+<div>
+<span class="text-xs font-semibold tracking-[0.25em] uppercase text-lux-gold" data-teks="private-class_1">Lia Wasita Academy (#classbylw)</span>
+<h2 class="font-serif text-3xl sm:text-5xl font-bold text-white mt-2" data-teks="private-class_2">Private Class For Professional</h2>
+<p class="text-lux-muted text-sm mt-2" data-teks="private-class_3">Tema Wedding Makeup • 1 Peserta / Kelas (Durasi 6 Jam – Selesai) • Lokasi Hotel Sekitaran Bandar Lampung</p>
+</div>
+<div class="bg-lux-bg px-6 py-4 rounded-2xl border border-lux-gold/40 shrink-0">
+<span class="text-xs text-lux-muted block" data-teks="private-class_4">Investasi Kelas</span>
+<span class="font-serif text-3xl font-bold text-lux-gold" data-teks="private-class_5">Rp 4.000.000</span>
+</div>
+</div>
+<div class="grid md:grid-cols-2 gap-10 mt-10">
+<div>
+<h3 class="font-serif text-2xl font-semibold text-lux-goldLight mb-4" data-teks="private-class_6">Materi yang Dipelajari:</h3>
+<ul class="space-y-2.5 text-sm text-lux-text/85">
+<li data-teks="private-class_7">• Makeup wedding teknik Lia Wasita &amp; teori logika dasar makeup</li>
+<li data-teks="private-class_8">• Cara menutupi tahi lalat / vitiligo</li>
+<li data-teks="private-class_9">• Complexion matang &amp; awet</li>
+<li data-teks="private-class_10">• Teknik serat alis &amp; pasang bulumata tulang tebal</li>
+<li data-teks="private-class_11">• Full glam eyeshadow wings</li>
+<li data-teks="private-class_12">• Nude, Cherry &amp; Red lips tutorial teknik clean rapih</li>
+<li data-teks="private-class_13">• Marketing Instagram, setting kamera iPhone &amp; lighting</li>
+<li data-teks="private-class_14">• Rahasia video zoom, background &amp; tutorial edit video/foto</li>
+</ul>
+</div>
+<div class="bg-lux-bg rounded-2xl p-6 sm:p-8 border border-lux-border flex flex-col justify-between">
+<div>
+<h3 class="font-serif text-2xl font-semibold text-lux-goldLight mb-4" data-teks="private-class_15">Fasilitas Peserta:</h3>
+<ul class="space-y-2.5 text-sm text-lux-text/90">
+<li class="flex items-center gap-2.5"><span class="text-lux-gold">✓</span> <span data-teks="private-class_16">Portofolio makeup wedding</span></li>
+<li class="flex items-center gap-2.5"><span class="text-lux-gold">✓</span> <span data-teks="private-class_17">Makeup dan tools disediakan</span></li>
+<li class="flex items-center gap-2.5"><span class="text-lux-gold">✓</span> <span data-teks="private-class_18">Model profesional</span></li>
+<li class="flex items-center gap-2.5"><span class="text-lux-gold">✓</span> <span data-teks="private-class_19">E-Sertifikat resmi</span></li>
+<li class="flex items-center gap-2.5"><span class="text-lux-gold">✓</span> <span data-teks="private-class_20">Attire dan aksesoris (random)</span></li>
+<li class="flex items-center gap-2.5"><span class="text-lux-gold">✓</span> <span data-teks="private-class_21">Diperbolehkan rekam video selama belajar</span></li>
+</ul>
+</div>
+<div class="mt-8">
+<button class="block w-full text-center bg-lux-gold text-lux-bg font-semibold py-3.5 rounded-full hover:bg-lux-goldLight transition text-sm cursor-pointer" data-teks="private-class_22" onclick="openLeadModal('Private Class For Professional')" type="button">
+              Daftar Private Class via WA
+            </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- TERMS & CONDITIONS + PAYMENT (WARM IVORY) -->
+<section class="py-16 sm:py-20 bg-ivory-bg text-ivory-text border-t border-ivory-border" id="tnc">
+<div class="max-w-5xl mx-auto px-4 sm:px-6">
+<div class="text-center max-w-2xl mx-auto mb-12">
+<span class="text-xs font-bold tracking-[0.25em] uppercase text-lux-gold" data-teks="tnc_1">Informasi Penting</span>
+<h2 class="font-serif text-3xl sm:text-4xl font-bold text-ivory-text mt-2" data-teks="tnc_2">Terms &amp; Conditions</h2>
+<p class="text-ivory-muted text-sm mt-2" data-teks="tnc_3">Ketentuan pemesanan dan pembayaran resmi Lia Wasita Make Up.</p>
+</div>
+<div class="grid md:grid-cols-3 gap-8">
+<div class="md:col-span-2 bg-white rounded-3xl p-6 sm:p-8 border border-ivory-border shadow-sm">
+<ul class="space-y-3.5 text-xs sm:text-sm text-ivory-muted leading-relaxed">
+<li>• <strong class="text-ivory-text" data-teks="tnc_4">Validasi Booking:</strong> <span data-teks="tnc_5">Booking dianggap valid apabila client sudah mengirimkan bukti transaksi DP.</span></li>
+<li>• <strong class="text-ivory-text" data-teks="tnc_6">Pembatalan:</strong> <span data-teks="tnc_7">DP booking dianggap hangus apabila client melakukan pembatalan sepihak.</span></li>
+<li>• <strong class="text-ivory-text" data-teks="tnc_8">Reschedule:</strong> <span data-teks="tnc_9">Diperkenankan maksimal 1 kali dengan rentang waktu maksimal 2 bulan (syarat Lia Wasita available di tanggal tersebut). Paket yang dipesan tidak dapat dipindahtangankan atau dialihkan dalam bentuk apapun.</span></li>
+<li>• <strong class="text-ivory-text" data-teks="tnc_10">Kondisi Darurat:</strong> <span data-teks="tnc_11">Apabila Lia Wasita berhalangan hadir dikarenakan kondisi darurat seperti sakit berat, kecelakaan, dan lainnya, client bersedia dibatalkan dan DP dikembalikan 100%.</span></li>
+<li>• <strong class="text-ivory-text" data-teks="tnc_12">Acara Luar Kota:</strong> <span data-teks="tnc_13">Harga paket di atas khusus wilayah Kotabumi. Acara di luar kota dikenakan biaya transport (dan penginapan jika diperlukan) yang akan diperhitungkan sesuai jarak lokasi.</span></li>
+<li>• <strong class="text-ivory-text" data-teks="tnc_14">Ketentuan Item:</strong> <span data-teks="tnc_15">Rincian paket tidak dapat dirubah atau ditukar item lain.</span></li>
+</ul>
+</div>
+<div class="bg-ivory-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between border border-ivory-border">
+<div>
+<h3 class="font-serif text-2xl font-bold text-ivory-text" data-teks="tnc_16">Ketentuan Pembayaran</h3>
+<ul class="mt-4 space-y-3 text-sm text-ivory-text">
+<li><span data-teks="tnc_17">• DP Minimal:</span> <strong class="text-lux-gold" data-teks="tnc_18">Rp 1.000.000</strong> <em data-teks="tnc_19">(Non-Refundable, kecuali pembatalan dari pihak MUA)</em></li>
+<li><span data-teks="tnc_20">• Pelunasan:</span> <strong class="text-lux-gold" data-teks="tnc_21">Maksimal H-2</strong> <span data-teks="tnc_22">sebelum acara</span></li>
+</ul>
+<div class="mt-6 bg-white p-4 rounded-2xl border border-ivory-border shadow-sm">
+<span class="text-xs text-ivory-muted block" data-teks="tnc_23">Transfer Resmi Hanya ke:</span>
+<p class="font-bold text-ivory-text text-base mt-1 tracking-wide" data-teks="tnc_24">BRI 219201000444566</p>
+<p class="text-xs font-bold text-lux-gold mt-0.5" data-teks="tnc_25">a.n. LIA WASITA</p>
+</div>
+</div>
+<p class="text-[11px] text-ivory-muted mt-6 leading-normal" data-teks="tnc_26">
+            Dengan melakukan pembayaran DP, client dinyatakan telah menyetujui seluruh Terms and Conditions yang berlaku.
+          </p>
+</div>
+</div>
+</div>
+</section>
+<!-- FORM INPUT TESTIMONI KLIEN -->
+<section class="py-16 sm:py-20 bg-white border-t border-ivory-border" id="testimoni">
+<div class="max-w-3xl mx-auto px-4 sm:px-6">
+<div class="text-center mb-10">
+<span class="text-xs font-bold tracking-[0.25em] uppercase text-lux-gold" data-teks="testimoni_1">Client Experience</span>
+<h2 class="font-serif text-3xl sm:text-4xl font-bold text-ivory-text mt-2" data-teks="testimoni_2">Bagikan Pengalaman Anda</h2>
+<p class="text-ivory-muted text-sm mt-2" data-teks="testimoni_3">Pernah menggunakan jasa rias atau mengikuti kelas bersama Lia Wasita Make Up? Tulis ulasan Anda di bawah ini.</p>
+</div>
+<div class="grid sm:grid-cols-2 gap-4 mb-10" id="daftarTesti"></div>
+<form class="bg-ivory-bg rounded-3xl p-6 sm:p-8 border border-ivory-border shadow-sm space-y-5" id="testiForm">
+<input name="jenis" type="hidden" value="testimoni"/>
+<label class="block text-sm text-ivory-text"><span data-teks="testimoni_4">Nama mau ditampilkan di website?</span> <select class="w-full mt-2 px-4 py-3 rounded-xl bg-white border border-ivory-border text-sm" name="tampil_nama" required="">
+<option data-teks="testimoni_5" value="Ya">Ya, tampilkan nama saya</option>
+<option data-teks="testimoni_6" value="Tidak">Tidak, sembunyikan nama saya</option>
+</select>
+</label>
+<div class="grid sm:grid-cols-2 gap-5">
+<div>
+<label class="block text-xs font-semibold uppercase tracking-wider text-ivory-text mb-2" data-teks="testimoni_7" for="nama">Nama Lengkap / Akun IG</label>
+<input class="w-full px-4 py-3 rounded-xl bg-white border border-ivory-border text-sm text-ivory-text focus:outline-none focus:border-lux-gold" id="nama" name="nama" placeholder="Contoh: Rina &amp; Dimas / @rinaputri" required="" type="text"/>
+</div>
+<div>
+<label class="block text-xs font-semibold uppercase tracking-wider text-ivory-text mb-2" data-teks="testimoni_8" for="layanan">Layanan yang Diambil</label>
+<select class="w-full px-4 py-3 rounded-xl bg-white border border-ivory-border text-sm text-ivory-text focus:outline-none focus:border-lux-gold" id="layanan" name="layanan" required="">
+<option data-teks="testimoni_9" value="Wedding Makeup Only">Wedding — Makeup Only</option>
+<option data-teks="testimoni_10" value="Wedding Makeup &amp; Attire">Wedding — Makeup &amp; Attire</option>
+<option data-teks="testimoni_11" value="Engagement / Prewedding">Engagement / Prewedding</option>
+<option data-teks="testimoni_12" value="Graduation / Party Makeup">Graduation / Party Makeup</option>
+<option data-teks="testimoni_13" value="Private Class (#classbylw)">Private Class (#classbylw)</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-xs font-semibold uppercase tracking-wider text-ivory-text mb-2" data-teks="testimoni_14" for="rating">Penilaian Kepuasan</label>
+<select class="w-full px-4 py-3 rounded-xl bg-white border border-ivory-border text-sm text-ivory-text focus:outline-none focus:border-lux-gold" id="rating" name="rating" required="">
+<option data-teks="testimoni_15" value="5 Bintang - Sangat Puas">★★★★★ (5/5 — Sangat Puas)</option>
+<option data-teks="testimoni_16" value="4 Bintang - Puas">★★★★☆ (4/5 — Puas)</option>
+<option data-teks="testimoni_17" value="3 Bintang - Cukup">★★★☆☆ (3/5 — Cukup)</option>
+<option data-teks="testimoni_18" value="2 Bintang - Kurang">★★☆☆☆ (2/5 — Kurang)</option>
+<option data-teks="testimoni_19" value="1 Bintang - Tidak Puas">★☆☆☆☆ (1/5 — Tidak Puas)</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-semibold uppercase tracking-wider text-ivory-text mb-2" data-teks="testimoni_20" for="ulasan">Pesan &amp; Kesan Anda</label>
+<textarea class="w-full px-4 py-3 rounded-xl bg-white border border-ivory-border text-sm text-ivory-text focus:outline-none focus:border-lux-gold" id="ulasan" name="ulasan" placeholder="Ceritakan pengalaman hasil makeup, ketahanan riasan, atau pelayanan tim kami..." required="" rows="4"></textarea>
+</div>
+<button class="w-full bg-lux-bg text-lux-goldLight font-semibold py-3.5 rounded-full hover:bg-lux-gold hover:text-lux-bg transition text-sm shadow-md cursor-pointer" data-teks="testimoni_21" type="submit">
+          Kirim Testimoni
+        </button>
+<p class="text-sm text-center text-ivory-muted" id="testiStatus"></p>
+</form>
+</div>
+</section>
+<!-- FOOTER (LUXURY BLACK & GOLD) -->
+<footer class="bg-lux-bg text-lux-muted py-12 border-t border-lux-border">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+<div class="text-center md:text-left">
+<span class="font-serif text-2xl font-bold text-lux-goldLight block" data-teks="bawah_1">Lia Wasita Make Up</span>
+<p class="text-xs text-lux-muted mt-1" data-teks="bawah_2">Jl. Pelangi 2 No. 75, Kotabumi, Lampung Utara • By Appointment Only</p>
+</div>
+<div class="flex items-center gap-4">
+<button class="bg-lux-gold text-lux-bg text-xs font-semibold px-5 py-2.5 rounded-full hover:bg-lux-goldLight transition cursor-pointer" data-teks="bawah_3" onclick="openLeadModal('Konsultasi Jadwal Makeup')" type="button">
+          WhatsApp Admin
+        </button>
+<a class="border border-lux-gold/40 text-lux-goldLight text-xs font-medium px-5 py-2.5 rounded-full hover:bg-lux-card transition" data-teks="bawah_4" href="https://www.instagram.com/liawasita_90/" target="_blank">
+          Instagram @liawasita_90
+        </a>
+</div>
+</div>
+<div class="max-w-6xl mx-auto px-4 sm:px-6 mt-8 pt-6 border-t border-lux-border text-center text-xs text-lux-muted/60" data-teks="bawah_5">
+      © 2026 Lia Wasita Make Up. All rights reserved.
+    </div>
+</footer>
+<!-- POP-UP MODAL CAPTURE LEADS KE GOOGLE SHEETS + REDIRECT WHATSAPP -->
+<div class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" id="leadModal">
+<div class="bg-lux-card border border-lux-gold/50 rounded-3xl max-w-md w-full p-6 sm:p-8 text-lux-text shadow-2xl relative">
+<button class="absolute top-5 right-5 text-lux-muted hover:text-white text-xl leading-none cursor-pointer" onclick="closeLeadModal()" type="button">×</button>
+<span class="text-[11px] font-bold tracking-[0.2em] uppercase text-lux-gold" data-teks="popup_1">Cek Jadwal &amp; Konsultasi</span>
+<h3 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1" data-teks="popup_2">Lengkapi Data Singkat</h3>
+<p class="text-xs text-lux-muted mt-1" data-teks="popup_3">Data Anda membantu Admin mengecek ketersediaan jadwal &amp; estimasi transport lokasi secara akurat.</p>
+<form class="mt-6 space-y-4" id="leadForm" onsubmit="handleLeadSubmit(event)">
+<input id="leadPaket" name="paket_pilihan" type="hidden" value=""/>
+<div>
+<label class="block text-xs font-semibold text-lux-goldLight mb-1.5" data-teks="popup_4">Paket / Layanan Dipilih</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-lux-bg border border-lux-border text-xs text-lux-gold font-medium" id="displayPaket" readonly="" type="text"/>
+</div>
+<div>
+<label class="block text-xs font-semibold text-lux-goldLight mb-1.5" data-teks="popup_5" for="leadNama">Nama Lengkap Anda *</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-lux-bg border border-lux-border text-sm text-white focus:outline-none focus:border-lux-gold" id="leadNama" name="nama_klien" placeholder="Contoh: Putri Maharani" required="" type="text"/>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-semibold text-lux-goldLight mb-1.5" data-teks="popup_6" for="leadWa">No. WhatsApp *</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-lux-bg border border-lux-border text-sm text-white focus:outline-none focus:border-lux-gold" id="leadWa" name="no_whatsapp" placeholder="0812xxxxxxxx" required="" type="tel"/>
+</div>
+<div>
+<label class="block text-xs font-semibold text-lux-goldLight mb-1.5" data-teks="popup_7" for="leadTanggal">Rencana Tanggal *</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-lux-bg border border-lux-border text-sm text-white focus:outline-none focus:border-lux-gold" id="leadTanggal" name="tanggal_acara" required="" type="date"/>
+</div>
+</div>
+<div>
+<label class="block text-xs font-semibold text-lux-goldLight mb-1.5" data-teks="popup_8" for="leadAlamat">Alamat / Lokasi Acara (Kota/Kecamatan) *</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-lux-bg border border-lux-border text-sm text-white focus:outline-none focus:border-lux-gold" id="leadAlamat" name="alamat_lokasi" placeholder="Contoh: Kotabumi / Bandar Lampung" required="" type="text"/>
+</div>
+<p class="text-[11px] text-lux-muted" data-teks="popup_9">Data ini hanya dipakai untuk cek jadwal dan menghubungi Anda terkait booking.</p>
+<button class="w-full bg-lux-gold text-lux-bg font-bold py-3.5 rounded-full hover:bg-lux-goldLight transition text-sm mt-2 cursor-pointer shadow-lg shadow-lux-gold/20" id="leadSubmitBtn" type="submit">
+          Lanjut ke WhatsApp Admin →
+        </button>
+</form>
+</div>
+</div>
+<!-- SCRIPT KIRIM DATA LEADS KE GOOGLE SHEETS + REDIRECT WHATSAPP -->
+<script>
+    const GOOGLE_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz-ziuFSYKGQcsDr6KNyQI4Uwz2xWfgjTh-FwOhpdA5ao0IOOxg2uMPKfIfZxmx4wvpdQ/exec";
+
+    const modal = document.getElementById('leadModal');
+    const leadPaketInput = document.getElementById('leadPaket');
+    const displayPaketInput = document.getElementById('displayPaket');
+
+    function openLeadModal(paketName) {
+      leadPaketInput.value = paketName;
+      displayPaketInput.value = paketName;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLeadModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        closeLeadModal();
+      }
+    });
+
+    function handleLeadSubmit(event) {
+      event.preventDefault();
+      const btn = document.getElementById('leadSubmitBtn');
+      btn.textContent = 'Membuka WhatsApp...';
+      btn.disabled = true;
+
+      const form = document.getElementById('leadForm');
+      const formData = new FormData(form);
+
+      const paket = formData.get('paket_pilihan');
+      const nama = formData.get('nama_klien');
+      const noWa = formData.get('no_whatsapp');
+      const tanggal = formData.get('tanggal_acara');
+      const alamat = formData.get('alamat_lokasi');
+
+      const kirimKeWa = () => {
+        const pesanWA = [
+          'Halo Admin Lia Wasita Make Up, saya ingin cek jadwal & booking dengan data berikut:',
+          '',
+          `• *Nama:* ${nama}`,
+          `• *No. WA:* ${noWa}`,
+          `• *Layanan/Paket:* ${paket}`,
+          `• *Rencana Tanggal:* ${tanggal}`,
+          `• *Alamat/Lokasi Acara:* ${alamat}`,
+          '',
+          'Mohon info ketersediaan tanggalnya ya Kak. Terima kasih!'
+        ].join('\n');
+
+        const waUrl = `https://wa.me/${window.nomorWa || '6287786695174'}?text=${encodeURIComponent(pesanWA)}`;
+        
+        btn.textContent = 'Lanjut ke WhatsApp Admin →';
+        btn.disabled = false;
+        closeLeadModal();
+        window.location.href = waUrl;
+      };
+
+      if (GOOGLE_SHEETS_WEBAPP_URL) {
+        // keepalive: data tetap terkirim walau halaman pindah ke WhatsApp
+        fetch(GOOGLE_SHEETS_WEBAPP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          body: new URLSearchParams(formData)
+        }).catch(err => console.error('GSheet Error:', err));
+      }
+      kirimKeWa();
+    }
+  </script>
+<script>
+    document.getElementById('testiForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const form = e.target;
+      const status = document.getElementById('testiStatus');
+      status.textContent = 'Mengirim...';
+      fetch(GOOGLE_SHEETS_WEBAPP_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(form)) })
+        .then(() => { form.reset(); status.textContent = 'Terima kasih! Ulasan tampil setelah disetujui admin.'; })
+        .catch(() => { status.textContent = 'Gagal terkirim, coba lagi.'; });
+    });
+
+    fetch(GOOGLE_SHEETS_WEBAPP_URL)
+      .then(r => r.json())
+      .then(list => list.forEach(t => {
+        const card = document.createElement('div');
+        card.className = 'bg-ivory-bg border border-ivory-border rounded-2xl p-5';
+        [[t.rating, 'text-xs font-semibold text-lux-gold'],
+         [t.ulasan, 'text-sm text-ivory-text mt-2'],
+         [t.nama + ' • ' + t.layanan, 'text-xs text-ivory-muted mt-3']].forEach(([teks, kelas]) => {
+          const p = document.createElement('p');
+          p.className = kelas;
+          p.textContent = teks;
+          card.appendChild(p);
+        });
+        document.getElementById('daftarTesti').appendChild(card);
+      }))
+      .catch(err => console.error('Testimoni:', err));
+  </script>
+<script>
+    fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=portofolio')
+      .then(r => r.json())
+      .then(list => {
+        const items = list.filter(f => f.foto && f.foto.startsWith('https://'));
+        if (!items.length) return; // Sheet kosong: tampilkan foto bawaan
+        const el = (tag, kelas, teks) => {
+          const n = document.createElement(tag);
+          n.className = kelas;
+          if (teks) n.textContent = teks;
+          return n;
+        };
+        document.getElementById('gridPorto').replaceChildren(...items.map(f => {
+          const card = el('div', 'rounded-2xl overflow-hidden bg-ivory-bg border border-ivory-border shadow-sm');
+          const img = el('img', 'w-full aspect-[3/4] object-cover');
+          // foto Cloudinary otomatis dikompres
+          img.src = f.foto.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_900/');
+          img.alt = f.judul;
+          img.loading = 'lazy';
+          const isi = el('div', 'p-5');
+          isi.append(el('h3', 'font-serif text-2xl font-bold text-ivory-text', f.judul),
+                     el('p', 'text-xs text-ivory-muted mt-1', f.deskripsi));
+          card.append(img, isi);
+          return card;
+        }));
+      })
+      .catch(err => console.error('Portofolio:', err));
+  </script>
+<script>
+    // Slideshow: foto dari tab Slideshow. Kalau kosong, pakai utama.jpg sampai utama4.jpg di folder
+    (() => {
+      const foto = document.getElementById('fotoUtama');
+      let daftar = ['utama.jpg'];
+      let dariSheet = false;
+      ['utama2.jpg', 'utama3.jpg', 'utama4.jpg'].forEach(nama => {
+        const cek = new Image();
+        cek.onload = () => { if (!dariSheet) daftar.push(nama); };
+        cek.src = nama;
+      });
+
+      let i = 0;
+      const ganti = () => {
+        foto.style.opacity = 0;
+        setTimeout(() => {
+          i = (i + 1) % daftar.length;
+          foto.src = daftar[i];
+          foto.style.opacity = 1;
+        }, 600);
+      };
+
+      fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=slideshow')
+        .then(r => r.json())
+        .then(list => {
+          const urls = list.filter(u => String(u).startsWith('https://'))
+            .map(u => u.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_900/'));
+          if (!urls.length) return;
+          dariSheet = true;
+          daftar = urls;
+          i = -1;
+          ganti();
+        })
+        .catch(err => console.error('Slideshow:', err));
+
+      setInterval(() => { if (daftar.length > 1) ganti(); }, 4000);
+    })();
+  </script>
+<script>
+    fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=video')
+      .then(r => r.json())
+      .then(list => list.forEach(v => {
+        const m = String(v.link).match(/(?:shorts\/|youtu\.be\/|[?&]v=)([\w-]{11})/);
+        if (!m) return;
+        const f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + m[1];
+        f.title = v.judul || 'Video makeup';
+        f.loading = 'lazy';
+        f.allow = 'encrypted-media; picture-in-picture; fullscreen';
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        f.className = 'w-full aspect-[9/16] rounded-2xl';
+        document.getElementById('gridVideo').appendChild(f);
+        document.getElementById('video').classList.remove('hidden');
+      }))
+      .catch(err => console.error('Video:', err));
+  </script>
+<script>
+    fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=teks')
+      .then(r => r.json())
+      .then(data => {
+        document.querySelectorAll('[data-teks]').forEach(el => {
+          const isi = data[el.dataset.teks];
+          if (isi) el.textContent = isi;
+        });
+        if (data.nomor_wa) window.nomorWa = data.nomor_wa.replace(/\D/g, '');
+        if (data.link_instagram) document.querySelectorAll('a[href*="instagram.com"]')
+          .forEach(a => a.href = data.link_instagram);
+      })
+      .catch(err => console.error('Teks:', err));
+  </script>
+</body>
+</html>
