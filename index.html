@@ -145,7 +145,39 @@
 </div>
 </div>
 </section>
-<!-- PORTOFOLIO (WARM IVORY) -->
+<!-- TENTANG LIA WASITA (DINAMIS DARI TAB TEKS + BACA SELENGKAPNYA) -->
+<section class="py-16 sm:py-24 bg-ivory-card/60 border-t border-ivory-border" id="tentang">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 grid md:grid-cols-12 gap-10 items-center">
+    <!-- Foto Profil (Otomatis dari GSheet kunci: foto_tentang) -->
+    <div class="md:col-span-5">
+      <div class="aspect-[4/5] max-w-xs mx-auto rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-white">
+        <img alt="Tentang Lia Wasita" class="w-full h-full object-cover" id="fotoTentang" src="utama.jpg"/>
+      </div>
+    </div>
+
+    <!-- Judul & Narasi Ringkas 3 Baris -->
+    <div class="md:col-span-7 space-y-4 text-center md:text-left">
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ivory-text leading-tight" data-teks="tentang_judul">
+        Tentang Lia Wasita
+      </h2>
+      
+      <p class="text-ivory-muted text-sm sm:text-base leading-relaxed whitespace-pre-line line-clamp-3 transition-all" data-teks="tentang_narasi" id="narasiTentang">
+        Setiap pengantin berhak merasakan ketenangan dan rasa percaya diri penuh di hari paling sakral dalam hidupnya. Berawal dari kecintaan mendalam terhadap seni tata rias sejak tahun 2016 di Kotabumi, Lampung Utara, Lia Wasita Make Up telah tumbuh dan dipercaya mendampingi lebih dari seribu pengantin dalam merayakan momen bersejarah mereka, baik di wilayah Lampung maupun berbagai kota lainnya.
+
+Bagi kami, riasan terbaik bukan sekadar mengubah wajah, melainkan memancarkan versi paling anggun dari diri Anda sendiri. Melalui perpaduan kemegahan tradisi adat Lampung dan sentuhan soft glam modern yang flawless, setiap goresan kuas dirancang dengan teknik complexion matang yang terasa ringan di kulit, menyatu alami, serta tetap memukau sejak akad hingga akhir resepsi.
+
+Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, dan sigap menjaga ketepatan waktu agar Anda dapat menikmati setiap detik acara tanpa rasa khawatir. Semangat berkarya ini juga terus kami bagikan kepada generasi perias baru melalui Lia Wasita Academy (#classbylw), sebagai wujud dedikasi kami untuk terus menghadirkan standar riasan pengantin yang elegan dan berkelas.
+      </p>
+
+      <div class="pt-1">
+        <button class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-lux-gold hover:text-ivory-text transition cursor-pointer" onclick="const p=document.getElementById('narasiTentang'); const penuh=!p.classList.toggle('line-clamp-3'); this.textContent = penuh ? 'Tutup Cerita ↑' : 'Baca Selengkapnya ↓';" type="button">
+          Baca Selengkapnya ↓
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+    <!-- PORTOFOLIO (WARM IVORY) -->
 <section class="py-16 sm:py-20 bg-white border-t border-ivory-border" id="portofolio">
 <div class="max-w-6xl mx-auto px-4 sm:px-6">
 <div class="text-center max-w-2xl mx-auto mb-12">
@@ -686,6 +718,9 @@
           if (isi) el.textContent = isi;
         });
         if (data.nomor_wa) window.nomorWa = data.nomor_wa.replace(/\D/g, '');
+                  if (data.foto_tentang && data.foto_tentang.startsWith('https://')) {
+          document.getElementById('fotoTentang').src = data.foto_tentang;
+        }
         if (data.link_instagram) document.querySelectorAll('a[href*="instagram.com"]')
           .forEach(a => a.href = data.link_instagram);
       })
