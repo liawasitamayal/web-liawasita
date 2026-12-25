@@ -639,17 +639,47 @@
           if (teks) n.textContent = teks;
           return n;
         };
-        document.getElementById('gridPorto').replaceChildren(...items.map(f => {
-          const card = el('div', 'rounded-2xl overflow-hidden bg-ivory-bg border border-ivory-border shadow-sm');
-          const img = el('img', 'w-full aspect-[3/4] object-cover');
-          // foto Cloudinary otomatis dikompres
-          img.src = f.foto.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_900/');
-          img.alt = f.judul;
-          img.loading = 'lazy';
+        // Baris dengan judul yang sama digabung jadi satu kartu
+        const grup = new Map();
+        items.forEach(f => {
+          const kunci = String(f.judul).trim().toLowerCase();
+          if (!grup.has(kunci)) grup.set(kunci, []);
+          grup.get(kunci).push(f);
+        });
+        document.getElementById('gridPorto').replaceChildren(...[...grup.values()].map(fotos => {
+          const card = el('div', 'min-w-0 self-start rounded-2xl overflow-hidden bg-ivory-bg border border-ivory-border shadow-sm');
+          const bingkai = el('div', 'relative');
+          const rel = el('div', 'flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden');
+          fotos.forEach(f => {
+            const img = el('img', 'w-full shrink-0 snap-center aspect-[3/4] object-cover');
+            img.src = f.foto.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_900/');
+            img.alt = f.judul;
+            img.loading = 'lazy';
+            rel.append(img);
+          });
+          bingkai.append(rel);
+          if (fotos.length > 1) {
+            const hitung = el('span', 'absolute top-3 right-3 bg-black/60 text-white text-xs px-2.5 py-1 rounded-full', '1 / ' + fotos.length);
+            const tombol = (arah, posisi, simbol, label) => {
+              const b = el('button', 'absolute top-1/2 -translate-y-1/2 ' + posisi + ' w-9 h-9 rounded-full bg-white/90 text-ivory-text text-xl shadow cursor-pointer', simbol);
+              b.type = 'button';
+              b.setAttribute('aria-label', label);
+              b.onclick = () => {
+                const i = Math.round(rel.scrollLeft / rel.clientWidth);
+                const tujuan = (i + arah + fotos.length) % fotos.length;
+                rel.scrollTo({ left: tujuan * rel.clientWidth, behavior: 'smooth' });
+              };
+              return b;
+            };
+            rel.addEventListener('scroll', () => {
+              hitung.textContent = (Math.round(rel.scrollLeft / rel.clientWidth) + 1) + ' / ' + fotos.length;
+            });
+            bingkai.append(tombol(-1, 'left-2', '‹', 'Foto sebelumnya'), tombol(1, 'right-2', '›', 'Foto berikutnya'), hitung);
+          }
           const isi = el('div', 'p-5');
-          isi.append(el('h3', 'font-serif text-2xl font-bold text-ivory-text', f.judul),
-                     el('p', 'text-xs text-ivory-muted mt-1', f.deskripsi));
-          card.append(img, isi);
+          isi.append(el('h3', 'font-serif text-2xl font-bold text-ivory-text', fotos[0].judul),
+                     el('p', 'text-xs text-ivory-muted mt-1', fotos[0].deskripsi));
+          card.append(bingkai, isi);
           return card;
         }));
       })
