@@ -54,7 +54,7 @@
     </a>
 
     <!-- MENU DESKTOP -->
-    <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-ivory-muted">
+    <nav class="hidden md:flex items-center gap-4 lg:gap-6 text-xs lg:text-[13px] font-medium text-ivory-muted whitespace-nowrap">
       <a class="hover:text-ivory-text transition" href="#tentang">Tentang Lia Wasita</a>
       <a class="hover:text-ivory-text transition" data-teks="atas_3" href="#portofolio">Portofolio</a>
       <a class="hover:text-ivory-text transition" data-teks="atas_4" href="#pricelist">Wedding Price List</a>
@@ -163,16 +163,18 @@
         Tentang Lia Wasita
       </h2>
       
-      <p class="text-ivory-muted text-sm sm:text-base leading-relaxed whitespace-pre-line line-clamp-3 transition-all" data-teks="tentang_narasi" id="narasiTentang">
-        Setiap pengantin berhak merasakan ketenangan dan rasa percaya diri penuh di hari paling sakral dalam hidupnya. Berawal dari kecintaan mendalam terhadap seni tata rias sejak tahun 2016 di Kotabumi, Lampung Utara, Lia Wasita Make Up telah tumbuh dan dipercaya mendampingi lebih dari seribu pengantin dalam merayakan momen bersejarah mereka, baik di wilayah Lampung maupun berbagai kota lainnya.
-
-Bagi kami, riasan terbaik bukan sekadar mengubah wajah, melainkan memancarkan versi paling anggun dari diri Anda sendiri. Melalui perpaduan kemegahan tradisi adat Lampung dan sentuhan soft glam modern yang flawless, setiap goresan kuas dirancang dengan teknik complexion matang yang terasa ringan di kulit, menyatu alami, serta tetap memukau sejak akad hingga akhir resepsi.
-
-Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, dan sigap menjaga ketepatan waktu agar Anda dapat menikmati setiap detik acara tanpa rasa khawatir. Semangat berkarya ini juga terus kami bagikan kepada generasi perias baru melalui Lia Wasita Academy (#classbylw), sebagai wujud dedikasi kami untuk terus menghadirkan standar riasan pengantin yang elegan dan berkelas.
-      </p>
+            <div class="relative overflow-hidden transition-[max-height] duration-500 ease-in-out" id="boxNarasi" style="max-height: 5.5rem;">
+        <p class="text-ivory-muted text-sm sm:text-base leading-relaxed whitespace-pre-line" data-teks="tentang_narasi" id="narasiTentang">
+          Lia Wasita Make Up hadir sejak 2016 di Kotabumi, Lampung Utara, melayani rias pengantin adat Lampung dan modern dengan hasil flawless serta tahan lama.
+        </p>
+        <div class="absolute bottom-0 inset-x-0 h-8 bg-gradient-to-t from-[#FAF7F2] to-transparent pointer-events-none transition-opacity duration-300" id="fadeNarasi"></div>
+      </div>
 
       <div class="pt-1">
-        <button class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-lux-gold hover:text-ivory-text transition cursor-pointer" onclick="const p=document.getElementById('narasiTentang'); const penuh=!p.classList.toggle('line-clamp-3'); this.textContent = penuh ? 'Tutup Cerita ↑' : 'Baca Selengkapnya ↓';" type="button">
+        <button class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-lux-gold hover:text-ivory-text transition cursor-pointer" onclick="const b=document.getElementById('boxNarasi'),f=document.getElementById('fadeNarasi'); if(!b.dataset.open){b.style.maxHeight=b.scrollHeight+'px';b.dataset.open='1';f.classList.add('opacity-0');this.textContent='Tutup Cerita ↑';}else{b.style.maxHeight='5.5rem';delete b.dataset.open;f.classList.remove('opacity-0');this.textContent='Baca Selengkapnya ↓';}" type="button">
+          Baca Selengkapnya ↓
+        </button>
+      </div>
           Baca Selengkapnya ↓
         </button>
       </div>
