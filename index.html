@@ -151,7 +151,7 @@
     <!-- Foto Profil (Otomatis dari GSheet kunci: foto_tentang) -->
     <div class="md:col-span-5">
       <div class="aspect-[4/5] max-w-xs mx-auto rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-white">
-        <img alt="Tentang Lia Wasita" class="w-full h-full object-cover" id="fotoTentang" src="utama.jpg"/>
+        <img alt="Tentang Lia Wasita" class="w-full h-full object-cover" id="fotoTentang" src="" style="opacity:0; transition:opacity .5s ease-in-out;"/>
       </div>
     </div>
 
@@ -717,9 +717,10 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
           const isi = data[el.dataset.teks];
           if (isi) el.textContent = isi;
         });
-        if (data.nomor_wa) window.nomorWa = data.nomor_wa.replace(/\D/g, '');
-                  if (data.foto_tentang && data.foto_tentang.startsWith('https://')) {
-          document.getElementById('fotoTentang').src = data.foto_tentang;
+        if (data.foto_tentang && data.foto_tentang.startsWith('https://')) {
+          const imgTentang = document.getElementById('fotoTentang');
+          imgTentang.src = data.foto_tentang;
+          imgTentang.onload = () => { imgTentang.style.opacity = '1'; };
         }
         if (data.link_instagram) document.querySelectorAll('a[href*="instagram.com"]')
           .forEach(a => a.href = data.link_instagram);
