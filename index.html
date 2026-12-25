@@ -44,16 +44,17 @@
 <body class="bg-ivory-bg text-ivory-text font-sans antialiased selection:bg-lux-gold selection:text-lux-bg">
 <!-- NAVBAR (IVORY & GOLD + LUXURY OVERLAY DRAWER HP) -->
 <header class="sticky top-0 z-50 bg-ivory-bg/95 backdrop-blur-md border-b border-ivory-border">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-    <a class="flex items-center gap-3" href="#">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+    <!-- LOGO & BRAND -->
+    <a class="flex items-center gap-2.5 shrink-0" href="#">
       <img alt="Lia Wasita Logo" class="h-11 sm:h-12 w-auto object-contain" onerror="this.style.display='none'" src="logo.png"/>
-      <div>
-        <span class="font-serif text-lg sm:text-2xl font-bold tracking-wider text-ivory-text block leading-none" data-teks="atas_1">LIA WASITA</span>
-        <span class="text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.25em] uppercase text-lux-gold font-semibold" data-teks="atas_2">Professional Makeup Artist</span>
+      <div class="whitespace-nowrap">
+        <span class="font-serif text-lg sm:text-xl font-bold tracking-wider text-ivory-text block leading-none" data-teks="atas_1">LIA WASITA</span>
+        <span class="text-[9px] tracking-[0.2em] uppercase text-lux-gold font-semibold block mt-1" data-teks="atas_2">Professional Makeup Artist</span>
       </div>
     </a>
 
-    <!-- MENU DESKTOP -->
+    <!-- MENU DESKTOP (SEJAJAR 1 BARIS RAPI) -->
     <nav class="hidden md:flex items-center gap-4 lg:gap-6 text-xs lg:text-[13px] font-medium text-ivory-muted whitespace-nowrap">
       <a class="hover:text-ivory-text transition" href="#tentang">Tentang Lia Wasita</a>
       <a class="hover:text-ivory-text transition" data-teks="atas_3" href="#portofolio">Portofolio</a>
@@ -64,9 +65,9 @@
     </nav>
 
     <!-- TOMBOL WA & HAMBURGER HP -->
-    <div class="flex items-center gap-2.5">
-      <button class="bg-lux-bg text-lux-goldLight text-xs sm:text-sm font-semibold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full hover:bg-lux-gold hover:text-lux-bg transition shadow-sm cursor-pointer" data-teks="atas_8" onclick="openLeadModal('Konsultasi Umum &amp; Cek Jadwal')" type="button">
-        Chat WA
+    <div class="flex items-center gap-2.5 shrink-0">
+      <button class="bg-lux-bg text-lux-goldLight text-xs font-semibold px-4 sm:px-5 py-2.5 rounded-full hover:bg-lux-gold hover:text-lux-bg transition shadow-sm cursor-pointer whitespace-nowrap" data-teks="atas_8" onclick="openLeadModal('Konsultasi Umum &amp; Cek Jadwal')" type="button">
+        Chat Admin WA
       </button>
       <button aria-label="Buka Menu" class="md:hidden p-2.5 rounded-xl border border-ivory-border bg-white text-ivory-text hover:bg-ivory-card transition cursor-pointer" onclick="document.getElementById('mobileOverlay').classList.remove('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.remove('translate-x-full');" type="button">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -163,18 +164,15 @@
         Tentang Lia Wasita
       </h2>
       
-            <div class="relative overflow-hidden transition-[max-height] duration-500 ease-in-out" id="boxNarasi" style="max-height: 5.5rem;">
+                 <div class="relative overflow-hidden transition-[max-height] duration-500 ease-in-out" id="boxNarasi" style="max-height: 5.5rem;">
         <p class="text-ivory-muted text-sm sm:text-base leading-relaxed whitespace-pre-line" data-teks="tentang_narasi" id="narasiTentang">
           Lia Wasita Make Up hadir sejak 2016 di Kotabumi, Lampung Utara, melayani rias pengantin adat Lampung dan modern dengan hasil flawless serta tahan lama.
         </p>
-        <div class="absolute bottom-0 inset-x-0 h-8 bg-gradient-to-t from-[#FAF7F2] to-transparent pointer-events-none transition-opacity duration-300" id="fadeNarasi"></div>
+        <div class="absolute bottom-0 inset-x-0 h-8 bg-gradient-to-t from-[#F5F0E8] to-transparent pointer-events-none transition-opacity duration-300" id="fadeNarasi"></div>
       </div>
 
       <div class="pt-1">
         <button class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-lux-gold hover:text-ivory-text transition cursor-pointer" onclick="const b=document.getElementById('boxNarasi'),f=document.getElementById('fadeNarasi'); if(!b.dataset.open){b.style.maxHeight=b.scrollHeight+'px';b.dataset.open='1';f.classList.add('opacity-0');this.textContent='Tutup Cerita ↑';}else{b.style.maxHeight='5.5rem';delete b.dataset.open;f.classList.remove('opacity-0');this.textContent='Baca Selengkapnya ↓';}" type="button">
-          Baca Selengkapnya ↓
-        </button>
-      </div>
           Baca Selengkapnya ↓
         </button>
       </div>
