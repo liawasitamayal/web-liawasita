@@ -42,7 +42,7 @@
   </script>
 </head>
 <body class="bg-ivory-bg text-ivory-text font-sans antialiased selection:bg-lux-gold selection:text-lux-bg">
-<!-- NAVBAR (IVORY & GOLD + MOBILE MENU) -->
+<!-- NAVBAR (IVORY & GOLD + LUXURY OVERLAY DRAWER HP) -->
 <header class="sticky top-0 z-50 bg-ivory-bg/95 backdrop-blur-md border-b border-ivory-border">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
     <a class="flex items-center gap-3" href="#">
@@ -67,23 +67,52 @@
       <button class="bg-lux-bg text-lux-goldLight text-xs sm:text-sm font-semibold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full hover:bg-lux-gold hover:text-lux-bg transition shadow-sm cursor-pointer" data-teks="atas_8" onclick="openLeadModal('Konsultasi Umum &amp; Cek Jadwal')" type="button">
         Chat WA
       </button>
-      <button aria-label="Buka Menu" class="md:hidden p-2 rounded-xl border border-ivory-border bg-white text-ivory-text hover:bg-ivory-card transition cursor-pointer" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')" type="button">
+      <button aria-label="Buka Menu" class="md:hidden p-2.5 rounded-xl border border-ivory-border bg-white text-ivory-text hover:bg-ivory-card transition cursor-pointer" onclick="document.getElementById('mobileOverlay').classList.remove('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.remove('translate-x-full');" type="button">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
     </div>
   </div>
-
-  <!-- DROPDOWN MENU KHUSUS HP -->
-  <div class="hidden md:hidden bg-ivory-bg border-b border-ivory-border px-4 py-4 space-y-3 shadow-lg" id="mobileMenu">
-    <a class="block text-sm font-medium text-ivory-text hover:text-lux-gold py-1" data-teks="atas_3" href="#portofolio" onclick="document.getElementById('mobileMenu').classList.add('hidden')">Portofolio</a>
-    <a class="block text-sm font-medium text-ivory-text hover:text-lux-gold py-1" data-teks="atas_4" href="#pricelist" onclick="document.getElementById('mobileMenu').classList.add('hidden')">Wedding Price List</a>
-    <a class="block text-sm font-medium text-ivory-text hover:text-lux-gold py-1" data-teks="atas_5" href="#private-class" onclick="document.getElementById('mobileMenu').classList.add('hidden')">Private Class</a>
-    <a class="block text-sm font-medium text-ivory-text hover:text-lux-gold py-1" data-teks="atas_6" href="#tnc" onclick="document.getElementById('mobileMenu').classList.add('hidden')">Syarat &amp; Ketentuan</a>
-    <a class="block text-sm font-medium text-ivory-text hover:text-lux-gold py-1" data-teks="atas_7" href="#testimoni" onclick="document.getElementById('mobileMenu').classList.add('hidden')">Kirim Ulasan</a>
-  </div>
 </header>
+
+<!-- OVERLAY & DRAWER MENU MEWAH KHUSUS HP -->
+<div class="fixed inset-0 z-[60] bg-black/65 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 md:hidden" id="mobileOverlay" onclick="if(event.target===this){ this.classList.add('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.add('translate-x-full'); }">
+  <div class="fixed top-0 right-0 bottom-0 w-72 bg-lux-bg border-l border-lux-gold/30 p-6 flex flex-col justify-between shadow-2xl transform translate-x-full transition-transform duration-300 ease-out" id="mobileDrawer">
+    <div>
+      <!-- Header Drawer -->
+      <div class="flex items-center justify-between pb-5 border-b border-lux-border">
+        <div>
+          <span class="font-serif text-xl font-bold tracking-wider text-lux-goldLight block leading-none" data-teks="atas_1">LIA WASITA</span>
+          <span class="text-[9px] tracking-[0.2em] uppercase text-lux-gold">Menu Navigasi</span>
+        </div>
+        <button aria-label="Tutup Menu" class="p-2 rounded-full bg-lux-card text-lux-muted hover:text-white transition cursor-pointer" onclick="document.getElementById('mobileOverlay').classList.add('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.add('translate-x-full');" type="button">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Daftar Menu Smooth -->
+      <nav class="mt-6 space-y-1">
+        <a class="block py-3 px-3 rounded-xl font-serif text-xl text-lux-text hover:bg-lux-card hover:text-lux-gold transition" data-teks="atas_3" href="#portofolio" onclick="document.getElementById('mobileOverlay').classList.add('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.add('translate-x-full');">Portofolio</a>
+        <a class="block py-3 px-3 rounded-xl font-serif text-xl text-lux-text hover:bg-lux-card hover:text-lux-gold transition" data-teks="atas_4" href="#pricelist" onclick="document.getElementById('mobileOverlay').classList.add('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.add('translate-x-full');">Wedding Price List</a>
+        <a class="block py-3 px-3 rounded-xl font-serif text-xl text-lux-text hover:bg-lux-card hover:text-lux-gold transition" data-teks="atas_5" href="#private-class" onclick="document.getElementById('mobileOverlay').classList.add('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.add('translate-x-full');">Private Class</a>
+        <a class="block py-3 px-3 rounded-xl font-serif text-xl text-lux-text hover:bg-lux-card hover:text-lux-gold transition" data-teks="atas_6" href="#tnc" onclick="document.getElementById('mobileOverlay').classList.add('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.add('translate-x-full');">Syarat &amp; Ketentuan</a>
+        <a class="block py-3 px-3 rounded-xl font-serif text-xl text-lux-text hover:bg-lux-card hover:text-lux-gold transition" data-teks="atas_7" href="#testimoni" onclick="document.getElementById('mobileOverlay').classList.add('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.add('translate-x-full');">Kirim Ulasan</a>
+      </nav>
+    </div>
+
+    <!-- Tombol Aksi Bawah di dalam Drawer -->
+    <div class="pt-5 border-t border-lux-border space-y-3">
+      <button class="w-full bg-lux-gold text-lux-bg font-bold py-3 rounded-full text-xs uppercase tracking-wider hover:bg-lux-goldLight transition cursor-pointer shadow-lg" onclick="document.getElementById('mobileOverlay').classList.add('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.add('translate-x-full'); openLeadModal('Cek Jadwal &amp; Booking Makeup');" type="button">
+        Cek Jadwal &amp; Booking
+      </button>
+      <p class="text-[10px] text-center text-lux-muted">Kotabumi • Lampung Utara</p>
+    </div>
+  </div>
+</div>
+
 
 <!-- HERO SECTION (WARM IVORY) -->
 <section class="relative overflow-hidden py-14 sm:py-20">
