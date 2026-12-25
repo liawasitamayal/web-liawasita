@@ -192,7 +192,7 @@
 <section class="hidden py-16 bg-ivory-bg border-t border-ivory-border" id="video">
 <div class="max-w-5xl mx-auto px-4 sm:px-6">
 <h2 class="font-serif text-3xl sm:text-4xl font-bold text-center text-ivory-text mb-10" data-teks="video_1">Video Makeup</h2>
-<div class="grid sm:grid-cols-3 gap-6" id="gridVideo"></div>
+<div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible" id="gridVideo"></div>
 </div>
 </section>
 <!-- WEDDING PRICE LIST (LUXURY BLACK & GOLD) -->
@@ -671,7 +671,7 @@
         f.loading = 'lazy';
         f.allow = 'encrypted-media; picture-in-picture; fullscreen';
         f.referrerPolicy = 'strict-origin-when-cross-origin';
-        f.className = 'w-full aspect-[9/16] rounded-2xl';
+        f.className = 'w-[80%] sm:w-full shrink-0 snap-center aspect-[9/16] rounded-2xl shadow-md';
         document.getElementById('gridVideo').appendChild(f);
         document.getElementById('video').classList.remove('hidden');
       }))
@@ -691,5 +691,39 @@
       })
       .catch(err => console.error('Teks:', err));
   </script>
+<!-- EFEK TRANSISI OVERLAY ELEGAN SAAT KLIK MENU -->
+<div id="pageFadeCurtain" class="fixed inset-0 z-[70] bg-lux-bg pointer-events-none opacity-0 transition-opacity duration-300 ease-in-out"></div>
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', function (e) {
+      const targetId = this.getAttribute('href');
+      if (!targetId || targetId === '#') return;
+      const targetEl = document.querySelector(targetId);
+      if (!targetEl) return;
+
+      e.preventDefault();
+      const curtain = document.getElementById('pageFadeCurtain');
+      
+      // 1. Tutup layar perlahan dengan tirai gelap elegan
+      curtain.classList.remove('opacity-0');
+      curtain.classList.add('opacity-95');
+
+      // 2. Pindah instan ke bagian tujuan saat tirai tertutup, lalu buka kembali dengan mulus
+      setTimeout(() => {
+        const headerOffset = 80;
+        const elementPosition = targetEl.getBoundingClientRect().top + window.pageYOffset;
+        window.scrollTo({
+          top: elementPosition - headerOffset,
+          behavior: 'instant'
+        });
+
+        setTimeout(() => {
+          curtain.classList.remove('opacity-95');
+          curtain.classList.add('opacity-0');
+        }, 80);
+      }, 280);
+    });
+  });
+</script>
 </body>
 </html>
