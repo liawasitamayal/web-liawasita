@@ -648,38 +648,67 @@
         });
         document.getElementById('gridPorto').replaceChildren(...[...grup.values()].map(fotos => {
           const card = el('div', 'min-w-0 self-start rounded-2xl overflow-hidden bg-ivory-bg border border-ivory-border shadow-sm');
-          const bingkai = el('div', 'relative');
-          const rel = el('div', 'flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden');
-          fotos.forEach(f => {
-            const img = el('img', 'w-full shrink-0 snap-center aspect-[3/4] object-cover');
+          // Slider: foto terakhir disalin ke depan dan foto pertama ke belakang supaya putarannya nyambung
+          const n = fotos.length;
+          const bingkai = el('div', 'overflow-hidden');
+          const rel = el('div', 'flex');
+          rel.style.touchAction = 'pan-y';
+          const urutan = n > 1 ? [fotos[n - 1], ...fotos, fotos[0]] : fotos;
+          urutan.forEach(f => {
+            const img = el('img', 'w-full shrink-0 aspect-[3/4] object-cover select-none');
             img.src = f.foto.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_900/');
             img.alt = f.judul;
-            img.loading = 'lazy';
+            img.draggable = false;
             rel.append(img);
           });
           bingkai.append(rel);
-          if (fotos.length > 1) {
-            const hitung = el('span', 'absolute top-3 right-3 bg-black/60 text-white text-xs px-2.5 py-1 rounded-full', '1 / ' + fotos.length);
-            const tombol = (arah, posisi, simbol, label) => {
-              const b = el('button', 'absolute top-1/2 -translate-y-1/2 ' + posisi + ' w-9 h-9 rounded-full bg-white/90 text-ivory-text text-xl shadow cursor-pointer', simbol);
-              b.type = 'button';
-              b.setAttribute('aria-label', label);
-              b.onclick = () => {
-                const i = Math.round(rel.scrollLeft / rel.clientWidth);
-                const tujuan = (i + arah + fotos.length) % fotos.length;
-                rel.scrollTo({ left: tujuan * rel.clientWidth, behavior: 'smooth' });
-              };
-              return b;
+          let kontrol = null;
+          if (n > 1) {
+            let i = 1, sibuk = false;
+            const hitung = el('span', 'text-xs text-ivory-muted w-12 text-center', '1 / ' + n);
+            const taruh = halus => {
+              rel.style.transition = halus ? 'transform .7s cubic-bezier(.22,.61,.36,1)' : 'none';
+              rel.style.transform = 'translateX(' + (-i * 100) + '%)';
             };
-            rel.addEventListener('scroll', () => {
-              hitung.textContent = (Math.round(rel.scrollLeft / rel.clientWidth) + 1) + ' / ' + fotos.length;
+            const geser = arah => {
+              if (sibuk) return;
+              sibuk = true;
+              i += arah;
+              taruh(true);
+              hitung.textContent = ((i - 1 + n) % n + 1) + ' / ' + n;
+              setTimeout(() => {
+                if (i === 0) i = n;
+                if (i === n + 1) i = 1;
+                taruh(false); // lompat ke foto asli tanpa kelihatan
+                sibuk = false;
+              }, 720);
+            };
+            taruh(false);
+            let mulaiX = null;
+            rel.addEventListener('pointerdown', e => { mulaiX = e.clientX; rel.setPointerCapture(e.pointerId); });
+            rel.addEventListener('pointerup', e => {
+              if (mulaiX === null) return;
+              const jarak = e.clientX - mulaiX;
+              mulaiX = null;
+              if (Math.abs(jarak) > 40) geser(jarak < 0 ? 1 : -1);
             });
-            bingkai.append(tombol(-1, 'left-2', '‹', 'Foto sebelumnya'), tombol(1, 'right-2', '›', 'Foto berikutnya'), hitung);
+            rel.addEventListener('pointercancel', () => { mulaiX = null; });
+            const tombol = (arah, simbol, label) => {
+              const t = el('button', 'w-9 h-9 rounded-full border border-ivory-border bg-white text-ivory-text text-xl leading-none cursor-pointer hover:bg-ivory-card transition', simbol);
+              t.type = 'button';
+              t.setAttribute('aria-label', label);
+              t.onclick = () => geser(arah);
+              return t;
+            };
+            kontrol = el('div', 'flex items-center justify-center gap-4 pt-3');
+            kontrol.append(tombol(-1, '‹', 'Foto sebelumnya'), hitung, tombol(1, '›', 'Foto berikutnya'));
           }
           const isi = el('div', 'p-5');
           isi.append(el('h3', 'font-serif text-2xl font-bold text-ivory-text', fotos[0].judul),
                      el('p', 'text-xs text-ivory-muted mt-1', fotos[0].deskripsi));
-          card.append(bingkai, isi);
+          card.append(bingkai);
+          if (kontrol) card.append(kontrol);
+          card.append(isi);
           return card;
         }));
       })
