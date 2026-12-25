@@ -42,28 +42,49 @@
   </script>
 </head>
 <body class="bg-ivory-bg text-ivory-text font-sans antialiased selection:bg-lux-gold selection:text-lux-bg">
-<!-- NAVBAR (IVORY & GOLD) -->
+<!-- NAVBAR (IVORY & GOLD + MOBILE MENU) -->
 <header class="sticky top-0 z-50 bg-ivory-bg/95 backdrop-blur-md border-b border-ivory-border">
-<div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-<a class="flex items-center gap-3" href="#">
-<img alt="Lia Wasita Logo" class="h-12 w-auto object-contain" onerror="this.style.display='none'" src="logo.png"/>
-<div>
-<span class="font-serif text-xl sm:text-2xl font-bold tracking-wider text-ivory-text block leading-none" data-teks="atas_1">LIA WASITA</span>
-<span class="text-[10px] tracking-[0.25em] uppercase text-lux-gold font-semibold" data-teks="atas_2">Professional Makeup Artist</span>
-</div>
-</a>
-<nav class="hidden md:flex items-center gap-7 text-sm font-medium text-ivory-muted">
-<a class="hover:text-ivory-text transition" data-teks="atas_3" href="#portofolio">Portofolio</a>
-<a class="hover:text-ivory-text transition" data-teks="atas_4" href="#pricelist">Wedding Price List</a>
-<a class="hover:text-ivory-text transition" data-teks="atas_5" href="#private-class">Private Class</a>
-<a class="hover:text-ivory-text transition" data-teks="atas_6" href="#tnc">Syarat &amp; Ketentuan</a>
-<a class="hover:text-ivory-text transition" data-teks="atas_7" href="#testimoni">Kirim Ulasan</a>
-</nav>
-<button class="bg-lux-bg text-lux-goldLight text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-full hover:bg-lux-gold hover:text-lux-bg transition shadow-sm cursor-pointer" data-teks="atas_8" onclick="openLeadModal('Konsultasi Umum &amp; Cek Jadwal')" type="button">
-        Chat Admin WA
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+    <a class="flex items-center gap-3" href="#">
+      <img alt="Lia Wasita Logo" class="h-11 sm:h-12 w-auto object-contain" onerror="this.style.display='none'" src="logo.png"/>
+      <div>
+        <span class="font-serif text-lg sm:text-2xl font-bold tracking-wider text-ivory-text block leading-none" data-teks="atas_1">LIA WASITA</span>
+        <span class="text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.25em] uppercase text-lux-gold font-semibold" data-teks="atas_2">Professional Makeup Artist</span>
+      </div>
+    </a>
+
+    <!-- MENU DESKTOP -->
+    <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-ivory-muted">
+      <a class="hover:text-ivory-text transition" data-teks="atas_3" href="#portofolio">Portofolio</a>
+      <a class="hover:text-ivory-text transition" data-teks="atas_4" href="#pricelist">Wedding Price List</a>
+      <a class="hover:text-ivory-text transition" data-teks="atas_5" href="#private-class">Private Class</a>
+      <a class="hover:text-ivory-text transition" data-teks="atas_6" href="#tnc">Syarat &amp; Ketentuan</a>
+      <a class="hover:text-ivory-text transition" data-teks="atas_7" href="#testimoni">Kirim Ulasan</a>
+    </nav>
+
+    <!-- TOMBOL WA & HAMBURGER HP -->
+    <div class="flex items-center gap-2.5">
+      <button class="bg-lux-bg text-lux-goldLight text-xs sm:text-sm font-semibold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full hover:bg-lux-gold hover:text-lux-bg transition shadow-sm cursor-pointer" data-teks="atas_8" onclick="openLeadModal('Konsultasi Umum &amp; Cek Jadwal')" type="button">
+        Chat WA
       </button>
-</div>
+      <button aria-label="Buka Menu" class="md:hidden p-2 rounded-xl border border-ivory-border bg-white text-ivory-text hover:bg-ivory-card transition cursor-pointer" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')" type="button">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- DROPDOWN MENU KHUSUS HP -->
+  <div class="hidden md:hidden bg-ivory-bg border-b border-ivory-border px-4 py-4 space-y-3 shadow-lg" id="mobileMenu">
+    <a class="block text-sm font-medium text-ivory-text hover:text-lux-gold py-1" data-teks="atas_3" href="#portofolio" onclick="document.getElementById('mobileMenu').classList.add('hidden')">Portofolio</a>
+    <a class="block text-sm font-medium text-ivory-text hover:text-lux-gold py-1" data-teks="atas_4" href="#pricelist" onclick="document.getElementById('mobileMenu').classList.add('hidden')">Wedding Price List</a>
+    <a class="block text-sm font-medium text-ivory-text hover:text-lux-gold py-1" data-teks="atas_5" href="#private-class" onclick="document.getElementById('mobileMenu').classList.add('hidden')">Private Class</a>
+    <a class="block text-sm font-medium text-ivory-text hover:text-lux-gold py-1" data-teks="atas_6" href="#tnc" onclick="document.getElementById('mobileMenu').classList.add('hidden')">Syarat &amp; Ketentuan</a>
+    <a class="block text-sm font-medium text-ivory-text hover:text-lux-gold py-1" data-teks="atas_7" href="#testimoni" onclick="document.getElementById('mobileMenu').classList.add('hidden')">Kirim Ulasan</a>
+  </div>
 </header>
+
 <!-- HERO SECTION (WARM IVORY) -->
 <section class="relative overflow-hidden py-14 sm:py-20">
 <div class="max-w-6xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-12 items-center">
