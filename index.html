@@ -582,8 +582,8 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
     const GOOGLE_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz-ziuFSYKGQcsDr6KNyQI4Uwz2xWfgjTh-FwOhpdA5ao0IOOxg2uMPKfIfZxmx4wvpdQ/exec";
 
     // Kirim form ke Apps Script dan baca jawabannya. Hasilnya salah satu dari:
-    // 'tersimpan'    : Apps Script menjawab tanpa error
-    // 'gagal'        : koneksi putus, atau Apps Script menjawab error
+    // 'tersimpan'    : Apps Script menjawab 'OK' (baris terakhir doPost, jangan diganti tanpa mengubah ini)
+    // 'gagal'        : koneksi putus, atau Apps Script error
     // 'belum-pasti'  : belum ada jawaban sampai batas waktu, datanya mungkin masuk mungkin tidak
     // Jangan pakai mode 'no-cors' di sini: jawabannya jadi tidak terbaca dan gagal simpan tidak ketahuan.
     function kirimKeSheet(data, batasWaktu) {
@@ -592,18 +592,10 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
         keepalive: true, // tetap terkirim walau halaman pindah ke WhatsApp
         body: new URLSearchParams(data)
       })
-        .then(r => r.text().then(teks => r.ok && !jawabanError(teks) ? 'tersimpan' : 'gagal'))
+        .then(r => r.text().then(teks => r.ok && teks.trim() === 'OK' ? 'tersimpan' : 'gagal'))
         .catch(err => { console.error('GSheet Error:', err); return 'gagal'; });
       const habisWaktu = new Promise(selesai => setTimeout(() => selesai('belum-pasti'), batasWaktu));
       return Promise.race([kirim, habisWaktu]);
-    }
-
-    function jawabanError(teks) {
-      let j;
-      try { j = JSON.parse(teks); } catch (e) { return /error|gagal|exception|<html/i.test(teks); }
-      if (!j || typeof j !== 'object') return j === false || /error|gagal/i.test(String(j));
-      return Boolean(j.error) || [j.ok, j.success, j.status, j.result]
-        .some(v => v === false || /error|gagal|fail/i.test(String(v)));
     }
 
     const modal = document.getElementById('leadModal');
