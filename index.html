@@ -6,6 +6,20 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Lia Wasita Make Up | Professional Makeup Artist Kotabumi &amp; Lampung</title>
 <meta content="Professional Makeup Artist di Kotabumi, Lampung Utara sejak 2016. Melayani Wedding Makeup Adat &amp; Modern, Engagement, Graduation, dan Private Class." name="description"/>
+<link href="favicon.png" rel="icon" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon"/>
+<!-- Preview saat link dibagikan. Kalau ganti domain, ganti semua alamat https://web-liawasita.liawasitamayal.workers.dev/ di bagian ini -->
+<link href="https://web-liawasita.liawasitamayal.workers.dev/" rel="canonical"/>
+<meta content="website" property="og:type"/>
+<meta content="id_ID" property="og:locale"/>
+<meta content="Lia Wasita Make Up" property="og:title"/>
+<meta content="Makeup pengantin adat dan modern, engagement, wisuda, dan private class. Kotabumi, Lampung Utara, sejak 2016." property="og:description"/>
+<meta content="https://web-liawasita.liawasitamayal.workers.dev/" property="og:url"/>
+<meta content="https://web-liawasita.liawasitamayal.workers.dev/share.jpg" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BeautySalon", "name": "Lia Wasita Make Up", "description": "Makeup pengantin adat dan modern, engagement, wisuda, dan private class. Kotabumi, Lampung Utara, sejak 2016.", "url": "https://web-liawasita.liawasitamayal.workers.dev/", "image": "https://web-liawasita.liawasitamayal.workers.dev/share.jpg", "address": {"@type": "PostalAddress", "streetAddress": "Jl. Pelangi 2 No. 75", "addressLocality": "Kotabumi", "addressRegion": "Lampung", "addressCountry": "ID"}, "sameAs": ["https://www.instagram.com/liawasita_90/"]}</script>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -49,6 +63,11 @@
     header.atas a [data-teks="atas_1"]{color:#fff!important}
     header.atas button[aria-label="Buka Menu"]{background:rgba(0,0,0,.25)!important;border-color:transparent!important;color:#fff!important}
   }
+  /* Isian di bawah 16px bikin Safari iPhone nge-zoom sendiri saat diketuk */
+  @media (max-width:1279px){ form input,form select,form textarea{font-size:16px!important} }
+  @media (max-width:479px){ #leadTanggal,#leadWa{padding-left:10px;padding-right:8px} #leadTanggal::-webkit-calendar-picker-indicator{margin-left:0} }
+  /* HP sangat kecil: tanpa ini tombol menu terdorong keluar layar */
+  @media (max-width:359px){ header [data-teks="atas_2"]{display:none} }
   /* iPhone: toolbar bawah Safari melayang dan halaman tembus di belakangnya, padahal svh berhenti di atas toolbar.
      Foto dipanjangkan sampai belakang toolbar, sedangkan tulisan dan tombol tetap di atasnya. */
   @supports (-webkit-touch-callout:none){
@@ -66,7 +85,7 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
     <!-- LOGO & BRAND -->
     <a class="flex items-center gap-2.5 shrink-0" href="#">
-      <img alt="Lia Wasita Logo" class="h-11 sm:h-12 w-auto object-contain" onerror="this.style.display='none'" src="logo.png"/>
+      <img alt="Lia Wasita Logo" class="h-11 sm:h-12 w-auto object-contain" onerror="this.style.display='none'" src="logo-kecil.webp"/>
       <div class="whitespace-nowrap">
         <span class="font-serif text-lg sm:text-xl font-bold tracking-wider text-ivory-text block leading-none" data-teks="atas_1">LIA WASITA</span>
         <span class="text-[9px] tracking-[0.2em] uppercase text-lux-gold font-semibold block mt-1" data-teks="atas_2">Professional Makeup Artist</span>
@@ -74,7 +93,7 @@
     </a>
 
     <!-- MENU DESKTOP (SEJAJAR 1 BARIS RAPI) -->
-    <nav class="hidden md:flex items-center gap-4 lg:gap-6 text-xs lg:text-[13px] font-medium text-ivory-muted whitespace-nowrap">
+    <nav class="hidden xl:flex items-center gap-6 text-[13px] font-medium text-ivory-muted whitespace-nowrap">
       <a class="hover:text-ivory-text transition" href="#tentang">Tentang Lia Wasita</a>
       <a class="hover:text-ivory-text transition" data-teks="atas_3" href="#portofolio">Portofolio</a>
       <a class="hover:text-ivory-text transition" data-teks="atas_4" href="#pricelist">Wedding Price List</a>
@@ -88,7 +107,7 @@
               <button class="hidden sm:block bg-lux-bg text-lux-goldLight text-xs font-semibold px-4 sm:px-5 py-2.5 rounded-full hover:bg-lux-gold hover:text-lux-bg transition shadow-sm cursor-pointer whitespace-nowrap" data-teks="atas_8" onclick="openLeadModal('Konsultasi Umum &amp; Cek Jadwal')" type="button">
         Chat Admin WA
       </button>
-      <button aria-label="Buka Menu" class="md:hidden p-2.5 rounded-xl border border-ivory-border bg-white text-ivory-text hover:bg-ivory-card transition cursor-pointer" onclick="document.getElementById('mobileOverlay').classList.remove('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.remove('translate-x-full');" type="button">
+      <button aria-label="Buka Menu" class="xl:hidden p-2.5 rounded-xl border border-ivory-border bg-white text-ivory-text hover:bg-ivory-card transition cursor-pointer" onclick="document.getElementById('mobileOverlay').classList.remove('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.remove('translate-x-full');" type="button">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
@@ -98,7 +117,7 @@
 </header>
 
 <!-- OVERLAY & DRAWER MENU MEWAH KHUSUS HP -->
-<div class="fixed inset-0 z-[60] bg-black/65 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 md:hidden" id="mobileOverlay" onclick="if(event.target===this){ this.classList.add('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.add('translate-x-full'); }">
+<div class="fixed inset-0 z-[60] bg-black/65 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 xl:hidden" id="mobileOverlay" onclick="if(event.target===this){ this.classList.add('opacity-0','pointer-events-none'); document.getElementById('mobileDrawer').classList.add('translate-x-full'); }">
   <div class="fixed top-0 right-0 bottom-0 w-72 bg-lux-bg border-l border-lux-gold/30 p-6 flex flex-col justify-between shadow-2xl transform translate-x-full transition-transform duration-300 ease-out" id="mobileDrawer">
     <div>
       <!-- Header Drawer -->
@@ -153,12 +172,10 @@
 <div class="max-w-6xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-12 items-center">
 <div class="space-y-6 text-center md:text-left">
 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-ivory-card border border-ivory-border text-ivory-muted text-xs font-semibold tracking-widest uppercase">
-<span class="text-lux-gold">✦</span> <span data-teks="utama_1">Sejak 2016 • 100+ Klien</span> </div>
+<span class="text-lux-gold">✦</span> <span data-teks="utama_1">Sejak 2016 • 1000+ Klien</span> </div>
 <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-ivory-text"> <span data-teks="utama_2">Soft Glam &amp; Adat Elegansi untuk</span> <span class="italic text-lux-gold" data-teks="utama_3">Hari Pentingmu.</span>
 </h1>
-<p class="text-ivory-muted text-sm sm:text-base leading-relaxed max-w-lg mx-auto md:mx-0" data-teks="utama_4">
-          Menghadirkan riasan pengantin adat Lampung maupun modern yang flawless, tahan lama, dan menonjolkan karakter kecantikan alami Anda. Berbasis di Kotabumi, melayani seluruh Lampung dan luar kota.
-        </p>
+<p class="text-ivory-muted text-sm sm:text-base leading-relaxed max-w-lg mx-auto md:mx-0" data-teks="utama_4">Menghadirkan riasan pengantin adat modern yang flawless, tahan lama, dan menonjolkan karakter kecantikan alami Anda. Berbasis di Kotabumi, melayani seluruh wilayah dalam dan luar kota</p>
 <div class="flex flex-col sm:flex-row gap-3.5 justify-center md:justify-start pt-2">
 <button class="bg-lux-bg text-lux-goldLight font-semibold px-7 py-3.5 rounded-full hover:bg-lux-gold hover:text-lux-bg transition shadow-md text-sm text-center cursor-pointer" data-teks="utama_5" onclick="openLeadModal('Cek Jadwal &amp; Booking Makeup')" type="button">
             Cek Jadwal &amp; Booking via WA
@@ -198,9 +215,11 @@
       </h2>
       
                  <div class="relative overflow-hidden transition-[max-height] duration-500 ease-in-out" id="boxNarasi" style="max-height: 5.5rem;">
-        <p class="text-ivory-muted text-sm sm:text-base leading-relaxed whitespace-pre-line" data-teks="tentang_narasi" id="narasiTentang">
-          Lia Wasita Make Up hadir sejak 2016 di Kotabumi, Lampung Utara, melayani rias pengantin adat Lampung dan modern dengan hasil flawless serta tahan lama.
-        </p>
+        <p class="text-ivory-muted text-sm sm:text-base leading-relaxed whitespace-pre-line" data-teks="tentang_narasi" id="narasiTentang">Setiap pengantin berhak merasakan ketenangan dan rasa percaya diri penuh di hari paling sakral dalam hidupnya. Berawal dari kecintaan mendalam terhadap seni tata rias sejak tahun 2016 di Kotabumi, Lampung Utara, Lia Wasita Make Up telah tumbuh dan dipercaya mendampingi lebih dari seribu pengantin dalam merayakan momen bersejarah mereka, baik di wilayah maupun berbagai kota lainnya.
+
+Bagi kami, riasan terbaik bukan sekadar mengubah wajah, melainkan memancarkan versi paling anggun dari diri Anda sendiri. Melalui perpaduan kemegahan tradisi adat dan sentuhan soft glam modern yang flawless, setiap goresan kuas dirancang dengan teknik complexion matang yang terasa ringan di kulit, menyatu alami, serta tetap memukau sejak akad hingga akhir resepsi.
+
+Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, dan sigap menjaga ketepatan waktu agar Anda dapat menikmati setiap detik acara tanpa rasa khawatir. Semangat berkarya ini juga terus kami bagikan kepada generasi perias baru melalui Lia Wasita Academy (#classbylw), sebagai wujud dedikasi kami untuk terus menghadirkan standar riasan pengantin yang elegan dan berkelas.</p>
         <div class="absolute bottom-0 inset-x-0 h-8 bg-gradient-to-t from-[#F5F0E8] to-transparent pointer-events-none transition-opacity duration-300" id="fadeNarasi"></div>
       </div>
 
@@ -232,7 +251,7 @@
 </div>
 <div class="group rounded-2xl overflow-hidden bg-ivory-bg border border-ivory-border shadow-sm">
 <div class="aspect-[3/4] overflow-hidden">
-<img alt="Engagement Makeup" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" src="foto2.jpg"/>
+<img alt="Engagement Makeup" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" src="slideshow%207.jpeg"/>
 </div>
 <div class="p-5">
 <h3 class="font-serif text-2xl font-bold text-ivory-text">Engagement &amp; Prewedding</h3>
@@ -241,7 +260,7 @@
 </div>
 <div class="group rounded-2xl overflow-hidden bg-ivory-bg border border-ivory-border shadow-sm">
 <div class="aspect-[3/4] overflow-hidden">
-<img alt="Graduation Makeup" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" src="foto3.jpg"/>
+<img alt="Graduation Makeup" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" src="foto%20wisuda.jpeg"/>
 </div>
 <div class="p-5">
 <h3 class="font-serif text-2xl font-bold text-ivory-text">Graduation &amp; Party</h3>
@@ -423,7 +442,7 @@
 <li>• <strong class="text-ivory-text" data-teks="tnc_8">Reschedule:</strong> <span data-teks="tnc_9">Diperkenankan maksimal 1 kali dengan rentang waktu maksimal 2 bulan (syarat Lia Wasita available di tanggal tersebut). Paket yang dipesan tidak dapat dipindahtangankan atau dialihkan dalam bentuk apapun.</span></li>
 <li>• <strong class="text-ivory-text" data-teks="tnc_10">Kondisi Darurat:</strong> <span data-teks="tnc_11">Apabila Lia Wasita berhalangan hadir dikarenakan kondisi darurat seperti sakit berat, kecelakaan, dan lainnya, client bersedia dibatalkan dan DP dikembalikan 100%.</span></li>
 <li>• <strong class="text-ivory-text" data-teks="tnc_12">Acara Luar Kota:</strong> <span data-teks="tnc_13">Harga paket di atas khusus wilayah Kotabumi. Acara di luar kota dikenakan biaya transport (dan penginapan jika diperlukan) yang akan diperhitungkan sesuai jarak lokasi.</span></li>
-<li>• <strong class="text-ivory-text" data-teks="tnc_14">Ketentuan Item:</strong> <span data-teks="tnc_15">Rincian paket tidak dapat dirubah atau ditukar item lain.</span></li>
+<li>• <strong class="text-ivory-text" data-teks="tnc_14">Ketentuan Item:</strong> <span data-teks="tnc_15">Rincian paket tidak dapat dirubah atau ditukar item lain. Pemakaian Attire dan Acc dari luar dikenakan charge senilai Rp.500.000 s/d Rp. 1.000.000</span></li>
 </ul>
 </div>
 <div class="bg-ivory-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between border border-ivory-border">
@@ -521,8 +540,8 @@
     </div>
 </footer>
 <!-- POP-UP MODAL CAPTURE LEADS KE GOOGLE SHEETS + REDIRECT WHATSAPP -->
-<div class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" id="leadModal">
-<div class="bg-lux-card border border-lux-gold/50 rounded-3xl max-w-md w-full p-6 sm:p-8 text-lux-text shadow-2xl relative">
+<div class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/75 backdrop-blur-sm p-4" id="leadModal">
+<div class="m-auto bg-lux-card border border-lux-gold/50 rounded-3xl max-w-md w-full p-6 sm:p-8 text-lux-text shadow-2xl relative">
 <button class="absolute top-5 right-5 text-lux-muted hover:text-white text-xl leading-none cursor-pointer" onclick="closeLeadModal()" type="button">×</button>
 <span class="text-[11px] font-bold tracking-[0.2em] uppercase text-lux-gold" data-teks="popup_1">Cek Jadwal &amp; Konsultasi</span>
 <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1" data-teks="popup_2">Lengkapi Data Singkat</h3>
@@ -638,7 +657,7 @@
           'Mohon info ketersediaan tanggalnya ya Kak. Terima kasih!'
         ].join('\n');
 
-        const waUrl = `https://wa.me/${window.nomorWa || '6287786695174'}?text=${encodeURIComponent(pesanWA)}`;
+        const waUrl = `https://wa.me/${window.nomorWa || '6285377076444'}?text=${encodeURIComponent(pesanWA)}`;
         
         btn.textContent = 'Lanjut ke WhatsApp Admin →';
         btn.disabled = false;
@@ -690,6 +709,16 @@
       .catch(err => console.error('Testimoni:', err));
   </script>
 <script>
+    // Foto Sheet yang link-nya ke repo ini diambil dari web sendiri (lebih cepat, tidak bergantung GitHub).
+    // Foto Cloudinary dikecilkan sesuai lebar.
+    const alamatFoto = (url, lebar) => {
+      const repo = url.match(/^https:\/\/github\.com\/liawasitamayal\/web-liawasita\/(?:blob|raw)\/main\/([^?#]+)/);
+      return repo ? repo[1] : url.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_' + lebar + '/');
+    };
+    // Tanggal acara tidak bisa sebelum hari ini
+    document.getElementById('leadTanggal').min = new Date().toLocaleDateString('sv-SE');
+  </script>
+<script>
     fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=portofolio')
       .then(r => r.json())
       .then(list => {
@@ -718,7 +747,8 @@
           const urutan = n > 1 ? [fotos[n - 1], ...fotos, fotos[0]] : fotos;
           urutan.forEach(f => {
             const img = el('img', 'w-full shrink-0 aspect-[3/4] object-cover select-none');
-            img.src = f.foto.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_900/');
+            img.onerror = () => { img.onerror = null; img.src = f.foto; };
+            img.src = alamatFoto(f.foto, 900);
             img.alt = f.judul;
             img.draggable = false;
             rel.append(img);
@@ -803,6 +833,11 @@
           const isi = data[el.dataset.teks];
           if (isi) el.textContent = isi;
         });
+        // Nomor WA tujuan booking dari Sheet (kunci: nomor_wa). Jangan dihapus.
+        // 0853..., 853..., +62 853... semua diubah jadi 62853...; isi yang tidak wajar diabaikan
+        // dan web memakai nomor bawaan di handleLeadSubmit.
+        const wa = String(data.nomor_wa || '').replace(/\D/g, '').replace(/^(?:0|(?=8))/, '62');
+        if (/^628\d{7,11}$/.test(wa)) window.nomorWa = wa;
         const fotoBaru = data.foto_tentang_transparan;
         if (fotoBaru && fotoBaru.startsWith('https://')) {
           document.getElementById('fotoTentang').src = fotoBaru.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_700/');
@@ -929,7 +964,7 @@
         .then(r => r.json())
         .then(list => {
           const urls = list.filter(u => String(u).startsWith('https://'))
-            .map(u => u.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_1200/'));
+            .map(u => alamatFoto(u, 1200));
           if (urls.length) [hp, pc].forEach(s => s.isi(urls));
         })
         .catch(err => console.error('Slideshow:', err));
