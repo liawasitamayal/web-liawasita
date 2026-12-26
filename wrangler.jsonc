@@ -6,6 +6,11 @@
   "observability": {
     "enabled": true
   },
+  // Tiap deploy, gaya.css dibuat ulang supaya kelas baru di index.html ikut kebaca.
+  // Kalau pembuatannya gagal, deploy tetap jalan memakai gaya.css yang ada di repo.
+  "build": {
+    "command": "npx --yes tailwindcss@3.4.17 -c tailwind.config.js -i tailwind.sumber.css -o gaya.css || echo 'PERINGATAN: gaya.css gagal dibuat ulang, memakai versi di repo'"
+  },
   "assets": {
     "directory": "."
   },
