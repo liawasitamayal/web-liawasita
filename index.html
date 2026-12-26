@@ -49,6 +49,13 @@
     header.atas a [data-teks="atas_1"]{color:#fff!important}
     header.atas button[aria-label="Buka Menu"]{background:rgba(0,0,0,.25)!important;border-color:transparent!important;color:#fff!important}
   }
+  /* iPhone: toolbar bawah Safari melayang dan halaman tembus di belakangnya, padahal svh berhenti di atas toolbar.
+     Foto dipanjangkan sampai belakang toolbar, sedangkan tulisan dan tombol tetap di atasnya. */
+  @supports (-webkit-touch-callout:none){
+    @media (max-width:767px){
+      #heroHp{--belakang-toolbar:110px;box-sizing:content-box;padding-bottom:var(--belakang-toolbar)}
+    }
+  }
 </style>
 <link rel="preconnect" href="https://res.cloudinary.com"/>
 <link rel="preconnect" href="https://script.google.com"/>
@@ -132,10 +139,10 @@
 <!-- HERO SECTION (WARM IVORY) -->
 <!-- HERO KHUSUS HP: FOTO FULL LAYAR BISA DIGESER -->
 <section id="heroHp" class="md:hidden relative overflow-hidden bg-lux-bg" style="height:calc(100vh - 80px);height:calc(100svh - 80px);min-height:520px;touch-action:pan-y">
-<div id="heroRel" class="flex h-full"></div>
+<div id="heroRel" class="flex" style="height:calc(100% + var(--belakang-toolbar,0px))"></div>
 <div class="absolute inset-x-0 top-0 h-32 pointer-events-none" style="background:linear-gradient(to bottom,rgba(14,13,12,.65),transparent)"></div>
-<div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(to top,rgba(14,13,12,.9),rgba(14,13,12,.45) 35%,transparent 60%)"></div>
-<div class="absolute inset-x-0 bottom-0 px-6 pb-5 text-center">
+<div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(to top,rgba(14,13,12,.9) var(--belakang-toolbar,0px),rgba(14,13,12,.45) calc(35% + var(--belakang-toolbar,0px)),transparent calc(60% + var(--belakang-toolbar,0px)))"></div>
+<div class="absolute inset-x-0 px-6 pb-5 text-center" style="bottom:var(--belakang-toolbar,0px)">
 <h1 class="font-serif text-3xl font-bold leading-tight text-white"><span data-teks="utama_2">Soft Glam &amp; Adat Elegansi untuk</span> <span class="italic text-lux-gold" data-teks="utama_3">Hari Pentingmu.</span></h1>
 <button type="button" class="mt-5 bg-lux-gold text-lux-bg font-semibold px-8 py-3.5 rounded-full text-sm" data-teks="utama_5" onclick="openLeadModal('Cek Jadwal &amp; Booking Makeup')">Cek Jadwal &amp; Booking via WA</button>
 <div class="mt-4"><a class="text-white text-sm border-b border-lux-gold pb-1" data-teks="utama_6" href="#pricelist">Lihat Paket Harga</a></div>
