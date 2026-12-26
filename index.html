@@ -170,7 +170,7 @@
 </div>
 <div class="relative">
 <div class="aspect-[4/5] max-w-md lg:max-w-[30rem] mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
-<img alt="Lia Wasita Bridal Makeup" class="w-full h-full object-cover transform-gpu" id="fotoUtama" src="foto2.jpg" style="opacity:1; transition:opacity .7s ease-in-out;"/>
+<img alt="Lia Wasita Bridal Makeup" class="w-full h-full object-cover transform-gpu" id="fotoUtama" src="slideshow%207.jpeg" style="opacity:1; transition:opacity .7s ease-in-out;"/>
 </div>
 <div class="hidden md:flex max-w-md lg:max-w-[30rem] mx-auto justify-end gap-3 mt-3">
 <button type="button" id="pcKiri" class="w-10 h-10 rounded-full border border-ivory-border bg-white cursor-pointer" aria-label="Foto sebelumnya">←</button>
@@ -895,7 +895,7 @@
       rel.classList.remove('flex');
       const hp = buat(rel, ambil('heroHp'), ambil('heroKiri'), ambil('heroKanan'));
       const pc = buat(bingkai, bingkai, ambil('pcKiri'), ambil('pcKanan'));
-      [hp, pc].forEach(s => s.awal('foto2.jpg'));
+      [hp, pc].forEach(s => s.awal('slideshow%207.jpeg'));
       fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=slideshow')
         .then(r => r.json())
         .then(list => {
