@@ -612,7 +612,7 @@
           'Mohon info ketersediaan tanggalnya ya Kak. Terima kasih!'
         ].join('\n');
 
-        const waUrl = `https://wa.me/${window.nomorWa || '6287786695174'}?text=${encodeURIComponent(pesanWA)}`;
+        const waUrl = `https://wa.me/${window.nomorWa || '6285377076444'}?text=${encodeURIComponent(pesanWA)}`;
         
         btn.textContent = 'Lanjut ke WhatsApp Admin →';
         btn.disabled = false;
@@ -774,6 +774,11 @@
           const isi = data[el.dataset.teks];
           if (isi) el.textContent = isi;
         });
+        // Nomor WA tujuan booking dari Sheet (kunci: nomor_wa). Jangan dihapus.
+        // 0853..., 853..., +62 853... semua diubah jadi 62853...; isi yang tidak wajar diabaikan
+        // dan web memakai nomor bawaan di handleLeadSubmit.
+        const wa = String(data.nomor_wa || '').replace(/\D/g, '').replace(/^(?:0|(?=8))/, '62');
+        if (/^628\d{7,11}$/.test(wa)) window.nomorWa = wa;
         const fotoBaru = data.foto_tentang_transparan;
         if (fotoBaru && fotoBaru.startsWith('https://')) {
           document.getElementById('fotoTentang').src = fotoBaru.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_700/');
