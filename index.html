@@ -179,19 +179,9 @@
 <!-- TENTANG LIA WASITA (DINAMIS DARI TAB TEKS + BACA SELENGKAPNYA) -->
 <section class="py-16 sm:py-24 bg-ivory-card/60 border-t border-ivory-border" id="tentang">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 grid md:grid-cols-12 gap-10 items-center">
-    <!-- Foto Profil (Otomatis dari GSheet kunci: foto_tentang) -->
+    <!-- Foto Profil tanpa background (bisa diganti dari GSheet, kunci: foto_tentang_transparan) -->
     <div class="md:col-span-5">
-      <div class="aspect-[4/5] max-w-xs mx-auto rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-white">
-        <img alt="Tentang Lia Wasita" class="w-full h-full object-cover" id="fotoTentang" src="" style="opacity:0; transition:opacity .5s ease-in-out;"/>
-<script>
-  // Tampilkan foto dari kunjungan sebelumnya tanpa menunggu Sheet
-  (() => {
-    const img = document.getElementById('fotoTentang');
-    img.onload = () => { img.style.opacity = '1'; };
-    try { const url = localStorage.getItem('fotoTentang'); if (url) img.src = url; } catch (e) {}
-  })();
-</script>
-      </div>
+      <img alt="Tentang Lia Wasita" class="block w-full h-auto max-w-[260px] sm:max-w-xs mx-auto" height="1000" id="fotoTentang" src="foto-tentang.webp" style="-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent); mask-image:linear-gradient(to bottom,#000 72%,transparent);" width="680"/>
     </div>
 
     <!-- Judul & Narasi Ringkas 3 Baris -->
@@ -777,11 +767,9 @@
           const isi = data[el.dataset.teks];
           if (isi) el.textContent = isi;
         });
-        if (data.foto_tentang && data.foto_tentang.startsWith('https://')) {
-          const imgTentang = document.getElementById('fotoTentang');
-          const url = data.foto_tentang.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_700/');
-          if (imgTentang.getAttribute('src') !== url) imgTentang.src = url;
-          try { localStorage.setItem('fotoTentang', url); } catch (e) {}
+        const fotoBaru = data.foto_tentang_transparan;
+        if (fotoBaru && fotoBaru.startsWith('https://')) {
+          document.getElementById('fotoTentang').src = fotoBaru.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_700/');
         }
         if (data.link_instagram) document.querySelectorAll('a[href*="instagram.com"]')
           .forEach(a => a.href = data.link_instagram);
