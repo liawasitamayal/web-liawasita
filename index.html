@@ -118,7 +118,18 @@
 
 
 <!-- HERO SECTION (WARM IVORY) -->
-<section class="relative overflow-hidden py-14 sm:py-20">
+<!-- HERO KHUSUS HP: FOTO FULL LAYAR BISA DIGESER -->
+<section id="heroHp" class="md:hidden relative overflow-hidden bg-lux-bg" style="height:calc(100vh - 80px);height:calc(100svh - 80px);min-height:520px;touch-action:pan-y">
+<div id="heroRel" class="flex h-full"></div>
+<div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(to top,rgba(14,13,12,.9),rgba(14,13,12,.45) 35%,transparent 60%)"></div>
+<div class="absolute inset-x-0 bottom-0 px-6 pb-5 text-center">
+<h1 class="font-serif text-3xl font-bold leading-tight text-white"><span data-teks="utama_2">Soft Glam &amp; Adat Elegansi untuk</span> <span class="italic text-lux-gold" data-teks="utama_3">Hari Pentingmu.</span></h1>
+<button type="button" class="mt-5 bg-lux-gold text-lux-bg font-semibold px-8 py-3.5 rounded-full text-sm" data-teks="utama_5" onclick="openLeadModal('Cek Jadwal &amp; Booking Makeup')">Cek Jadwal &amp; Booking via WA</button>
+<div class="mt-4"><a class="text-white text-sm border-b border-lux-gold pb-1" data-teks="utama_6" href="#pricelist">Lihat Paket Harga</a></div>
+<div class="mt-4 flex justify-between text-white text-3xl"><button type="button" id="heroKiri" class="px-3" aria-label="Foto sebelumnya">←</button><button type="button" id="heroKanan" class="px-3" aria-label="Foto berikutnya">→</button></div>
+</div>
+</section>
+<section class="hidden md:block relative overflow-hidden py-14 sm:py-20">
 <div class="max-w-6xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-12 items-center">
 <div class="space-y-6 text-center md:text-left">
 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-ivory-card border border-ivory-border text-ivory-muted text-xs font-semibold tracking-widest uppercase">
@@ -138,7 +149,7 @@
 </div>
 </div>
 <div class="relative">
-<div class="aspect-[4/5] max-w-md mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
+<div class="aspect-[4/5] max-w-md lg:max-w-[30rem] mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
 <img alt="Lia Wasita Bridal Makeup" class="w-full h-full object-cover transform-gpu" id="fotoUtama" src="foto2.jpg" style="opacity:1; transition:opacity .7s ease-in-out;"/>
 </div>
 <div class="hidden sm:block absolute -bottom-4 left-4 lg:left-8 bg-white/95 backdrop-blur px-5 py-3.5 rounded-2xl shadow-lg border border-ivory-border">
@@ -715,41 +726,46 @@
       .catch(err => console.error('Portofolio:', err));
   </script>
 <script>
-    // Slideshow: foto dari tab Slideshow. Kalau kosong, pakai foto2.jpg sampai utama4.jpg di folder
+    // Slideshow laptop: foto dari tab Slideshow, geser terus ke satu arah
     (() => {
       const foto = document.getElementById('fotoUtama');
-      let daftar = ['foto2.jpg'];
-      let dariSheet = false;
-      ['utama2.jpg', 'utama3.jpg', 'utama4.jpg'].forEach(nama => {
-        const cek = new Image();
-        cek.onload = () => { if (!dariSheet) daftar.push(nama); };
-        cek.src = nama;
-      });
-
-      let i = 0;
-      const ganti = () => {
-        foto.style.opacity = 0;
-        setTimeout(() => {
-          i = (i + 1) % daftar.length;
-          foto.src = daftar[i];
-          foto.style.opacity = 1;
-        }, 600);
+      const rel = document.createElement('div');
+      rel.className = 'flex h-full';
+      foto.parentElement.replaceChildren(rel);
+      let n = 0, i = 0, timer;
+      const taruh = halus => {
+        rel.style.transition = halus ? 'transform .8s cubic-bezier(.22,.61,.36,1)' : 'none';
+        rel.style.transform = 'translateX(' + (-i * 100) + '%)';
       };
-
+      const isi = daftar => {
+        clearInterval(timer);
+        n = daftar.length;
+        // foto pertama disalin ke belakang supaya putarannya nyambung
+        rel.replaceChildren(...(n > 1 ? [...daftar, daftar[0]] : daftar).map(src => {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = 'Lia Wasita Bridal Makeup';
+          img.className = 'w-full h-full shrink-0 object-cover';
+          return img;
+        }));
+        i = 0;
+        taruh(false);
+        if (n < 2) return;
+        timer = setInterval(() => {
+          if (i >= n) { i = 0; taruh(false); rel.offsetWidth; }
+          i++;
+          taruh(true);
+        }, 4500);
+      };
+      isi(['foto2.jpg']);
       fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=slideshow')
         .then(r => r.json())
         .then(list => {
           const urls = list.filter(u => String(u).startsWith('https://'))
-            .map(u => u.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_900/'));
-          if (!urls.length) return;
-          dariSheet = true;
-          daftar = urls;
-          i = -1;
-          ganti();
+            .map(u => u.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_1200/'));
+          if (urls.length) isi(urls);
         })
         .catch(err => console.error('Slideshow:', err));
-
-      setInterval(() => { if (daftar.length > 1) ganti(); }, 4000);
     })();
   </script>
 <script>
@@ -822,5 +838,64 @@
     });
   });
 </script>
+<script>
+    // Slider full layar di HP, fotonya dari tab Slideshow
+    (() => {
+      const hero = document.getElementById('heroHp');
+      const rel = document.getElementById('heroRel');
+      let n = 0, i = 0, sibuk = false, timer;
+      const taruh = halus => {
+        rel.style.transition = halus ? 'transform .8s cubic-bezier(.22,.61,.36,1)' : 'none';
+        rel.style.transform = 'translateX(' + (-i * 100) + '%)';
+      };
+      const geser = arah => {
+        if (sibuk || n < 2) return;
+        sibuk = true;
+        i += arah;
+        taruh(true);
+        setTimeout(() => {
+          if (i === 0) i = n;
+          if (i === n + 1) i = 1;
+          taruh(false);
+          sibuk = false;
+        }, 820);
+        jalan();
+      };
+      const jalan = () => { clearInterval(timer); timer = setInterval(() => geser(1), 5000); };
+      const isi = daftar => {
+        n = daftar.length;
+        const urutan = n > 1 ? [daftar[n - 1], ...daftar, daftar[0]] : daftar;
+        rel.replaceChildren(...urutan.map(src => {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = 'Riasan Lia Wasita';
+          img.draggable = false;
+          img.className = 'w-full h-full shrink-0 object-cover select-none';
+          return img;
+        }));
+        i = n > 1 ? 1 : 0;
+        taruh(false);
+        jalan();
+      };
+      isi(['foto2.jpg']);
+      fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=slideshow')
+        .then(r => r.json())
+        .then(list => {
+          const urls = list.filter(u => String(u).startsWith('https://'))
+            .map(u => u.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_900/'));
+          if (urls.length) isi(urls);
+        })
+        .catch(err => console.error('Hero:', err));
+      let mulaiX = null;
+      hero.addEventListener('pointerdown', e => { if (!e.target.closest('a,button')) mulaiX = e.clientX; });
+      hero.addEventListener('pointerup', e => {
+        if (mulaiX !== null && Math.abs(e.clientX - mulaiX) > 40) geser(e.clientX < mulaiX ? 1 : -1);
+        mulaiX = null;
+      });
+      hero.addEventListener('pointercancel', () => { mulaiX = null; });
+      document.getElementById('heroKiri').onclick = () => geser(-1);
+      document.getElementById('heroKanan').onclick = () => geser(1);
+    })();
+  </script>
 </body>
 </html>
