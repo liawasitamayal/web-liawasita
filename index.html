@@ -40,6 +40,18 @@
       }
     }
   </script>
+<style>
+  header{transition:background-color .35s,border-color .35s}
+  @media (max-width:767px){
+    #heroHp{margin-top:-81px;height:100vh!important;height:100svh!important}
+    header.atas{background:transparent!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+    header.atas a img{filter:brightness(0) invert(1)}
+    header.atas a [data-teks="atas_1"]{color:#fff!important}
+    header.atas button[aria-label="Buka Menu"]{background:rgba(0,0,0,.25)!important;border-color:transparent!important;color:#fff!important}
+  }
+</style>
+<link rel="preconnect" href="https://res.cloudinary.com"/>
+<link rel="preconnect" href="https://script.google.com"/>
 </head>
 <body class="bg-ivory-bg text-ivory-text font-sans antialiased selection:bg-lux-gold selection:text-lux-bg">
 <!-- NAVBAR (IVORY & GOLD + LUXURY OVERLAY DRAWER HP) -->
@@ -121,6 +133,7 @@
 <!-- HERO KHUSUS HP: FOTO FULL LAYAR BISA DIGESER -->
 <section id="heroHp" class="md:hidden relative overflow-hidden bg-lux-bg" style="height:calc(100vh - 80px);height:calc(100svh - 80px);min-height:520px;touch-action:pan-y">
 <div id="heroRel" class="flex h-full"></div>
+<div class="absolute inset-x-0 top-0 h-32 pointer-events-none" style="background:linear-gradient(to bottom,rgba(14,13,12,.65),transparent)"></div>
 <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(to top,rgba(14,13,12,.9),rgba(14,13,12,.45) 35%,transparent 60%)"></div>
 <div class="absolute inset-x-0 bottom-0 px-6 pb-5 text-center">
 <h1 class="font-serif text-3xl font-bold leading-tight text-white"><span data-teks="utama_2">Soft Glam &amp; Adat Elegansi untuk</span> <span class="italic text-lux-gold" data-teks="utama_3">Hari Pentingmu.</span></h1>
@@ -152,6 +165,10 @@
 <div class="aspect-[4/5] max-w-md lg:max-w-[30rem] mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
 <img alt="Lia Wasita Bridal Makeup" class="w-full h-full object-cover transform-gpu" id="fotoUtama" src="foto2.jpg" style="opacity:1; transition:opacity .7s ease-in-out;"/>
 </div>
+<div class="hidden md:flex max-w-md lg:max-w-[30rem] mx-auto justify-end gap-3 mt-3">
+<button type="button" id="pcKiri" class="w-10 h-10 rounded-full border border-ivory-border bg-white cursor-pointer" aria-label="Foto sebelumnya">←</button>
+<button type="button" id="pcKanan" class="w-10 h-10 rounded-full border border-ivory-border bg-white cursor-pointer" aria-label="Foto berikutnya">→</button>
+</div>
 <div class="hidden sm:block absolute -bottom-4 left-4 lg:left-8 bg-white/95 backdrop-blur px-5 py-3.5 rounded-2xl shadow-lg border border-ivory-border">
 <p class="font-serif text-lg font-bold text-ivory-text" data-teks="utama_7">Kotabumi &amp; Luar Kota</p>
 <p class="text-xs text-ivory-muted" data-teks="utama_8">By Appointment • DP Min. Rp1.000.000</p>
@@ -166,6 +183,14 @@
     <div class="md:col-span-5">
       <div class="aspect-[4/5] max-w-xs mx-auto rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-white">
         <img alt="Tentang Lia Wasita" class="w-full h-full object-cover" id="fotoTentang" src="" style="opacity:0; transition:opacity .5s ease-in-out;"/>
+<script>
+  // Tampilkan foto dari kunjungan sebelumnya tanpa menunggu Sheet
+  (() => {
+    const img = document.getElementById('fotoTentang');
+    img.onload = () => { img.style.opacity = '1'; };
+    try { const url = localStorage.getItem('fotoTentang'); if (url) img.src = url; } catch (e) {}
+  })();
+</script>
       </div>
     </div>
 
@@ -725,49 +750,7 @@
       })
       .catch(err => console.error('Portofolio:', err));
   </script>
-<script>
-    // Slideshow laptop: foto dari tab Slideshow, geser terus ke satu arah
-    (() => {
-      const foto = document.getElementById('fotoUtama');
-      const rel = document.createElement('div');
-      rel.className = 'flex h-full';
-      foto.parentElement.replaceChildren(rel);
-      let n = 0, i = 0, timer;
-      const taruh = halus => {
-        rel.style.transition = halus ? 'transform .8s cubic-bezier(.22,.61,.36,1)' : 'none';
-        rel.style.transform = 'translateX(' + (-i * 100) + '%)';
-      };
-      const isi = daftar => {
-        clearInterval(timer);
-        n = daftar.length;
-        // foto pertama disalin ke belakang supaya putarannya nyambung
-        rel.replaceChildren(...(n > 1 ? [...daftar, daftar[0]] : daftar).map(src => {
-          const img = document.createElement('img');
-          img.src = src;
-          img.alt = 'Lia Wasita Bridal Makeup';
-          img.className = 'w-full h-full shrink-0 object-cover';
-          return img;
-        }));
-        i = 0;
-        taruh(false);
-        if (n < 2) return;
-        timer = setInterval(() => {
-          if (i >= n) { i = 0; taruh(false); rel.offsetWidth; }
-          i++;
-          taruh(true);
-        }, 4500);
-      };
-      isi(['foto2.jpg']);
-      fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=slideshow')
-        .then(r => r.json())
-        .then(list => {
-          const urls = list.filter(u => String(u).startsWith('https://'))
-            .map(u => u.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_1200/'));
-          if (urls.length) isi(urls);
-        })
-        .catch(err => console.error('Slideshow:', err));
-    })();
-  </script>
+
 <script>
     fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=video')
       .then(r => r.json())
@@ -796,8 +779,9 @@
         });
         if (data.foto_tentang && data.foto_tentang.startsWith('https://')) {
           const imgTentang = document.getElementById('fotoTentang');
-          imgTentang.src = data.foto_tentang;
-          imgTentang.onload = () => { imgTentang.style.opacity = '1'; };
+          const url = data.foto_tentang.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_700/');
+          if (imgTentang.getAttribute('src') !== url) imgTentang.src = url;
+          try { localStorage.setItem('fotoTentang', url); } catch (e) {}
         }
         if (data.link_instagram) document.querySelectorAll('a[href*="instagram.com"]')
           .forEach(a => a.href = data.link_instagram);
@@ -838,63 +822,73 @@
     });
   });
 </script>
+
 <script>
-    // Slider full layar di HP, fotonya dari tab Slideshow
+    // Header HP menyatu dengan foto saat di paling atas
     (() => {
-      const hero = document.getElementById('heroHp');
-      const rel = document.getElementById('heroRel');
-      let n = 0, i = 0, sibuk = false, timer;
-      const taruh = halus => {
-        rel.style.transition = halus ? 'transform .8s cubic-bezier(.22,.61,.36,1)' : 'none';
-        rel.style.transform = 'translateX(' + (-i * 100) + '%)';
+      const header = document.querySelector('header');
+      const cek = () => header.classList.toggle('atas', window.scrollY < 40);
+      addEventListener('scroll', cek, { passive: true });
+      cek();
+    })();
+  </script>
+<script>
+    // Slideshow HP & laptop: foto ditumpuk, gantinya memudar halus (crossfade)
+    (() => {
+      const buat = (kotak, area, kiri, kanan) => {
+        let foto = [], i = 0, timer;
+        const tampil = k => {
+          i = (k + foto.length) % foto.length;
+          foto.forEach((img, x) => { img.style.opacity = x === i ? 1 : 0; });
+        };
+        const jalan = () => {
+          clearInterval(timer);
+          if (foto.length > 1) timer = setInterval(() => tampil(i + 1), 5000);
+        };
+        const geser = arah => { if (foto.length > 1) { tampil(i + arah); jalan(); } };
+        let mulaiX = null;
+        area.style.touchAction = 'pan-y';
+        area.addEventListener('pointerdown', e => { if (!e.target.closest('a,button')) mulaiX = e.clientX; });
+        area.addEventListener('pointerup', e => {
+          if (mulaiX !== null && Math.abs(e.clientX - mulaiX) > 40) geser(e.clientX < mulaiX ? 1 : -1);
+          mulaiX = null;
+        });
+        area.addEventListener('pointercancel', () => { mulaiX = null; });
+        area.addEventListener('dragstart', e => e.preventDefault());
+        kiri.onclick = () => geser(-1);
+        kanan.onclick = () => geser(1);
+        kotak.classList.add('relative');
+        return daftar => {
+          foto = daftar.map(src => {
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = 'Riasan Lia Wasita';
+            img.className = 'absolute inset-0 w-full h-full object-cover select-none cursor-grab';
+            img.style.transition = 'opacity 1.4s ease-in-out';
+            img.style.opacity = 0;
+            return img;
+          });
+          kotak.replaceChildren(...foto);
+          tampil(0);
+          jalan();
+        };
       };
-      const geser = arah => {
-        if (sibuk || n < 2) return;
-        sibuk = true;
-        i += arah;
-        taruh(true);
-        setTimeout(() => {
-          if (i === 0) i = n;
-          if (i === n + 1) i = 1;
-          taruh(false);
-          sibuk = false;
-        }, 820);
-        jalan();
-      };
-      const jalan = () => { clearInterval(timer); timer = setInterval(() => geser(1), 5000); };
-      const isi = daftar => {
-        n = daftar.length;
-        const urutan = n > 1 ? [daftar[n - 1], ...daftar, daftar[0]] : daftar;
-        rel.replaceChildren(...urutan.map(src => {
-          const img = document.createElement('img');
-          img.src = src;
-          img.alt = 'Riasan Lia Wasita';
-          img.draggable = false;
-          img.className = 'w-full h-full shrink-0 object-cover select-none';
-          return img;
-        }));
-        i = n > 1 ? 1 : 0;
-        taruh(false);
-        jalan();
-      };
+      const ambil = id => document.getElementById(id);
+      const bingkai = ambil('fotoUtama').parentElement;
+      const rel = ambil('heroRel');
+      rel.classList.remove('flex');
+      const hp = buat(rel, ambil('heroHp'), ambil('heroKiri'), ambil('heroKanan'));
+      const pc = buat(bingkai, bingkai, ambil('pcKiri'), ambil('pcKanan'));
+      const isi = daftar => { hp(daftar); pc(daftar); };
       isi(['foto2.jpg']);
       fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=slideshow')
         .then(r => r.json())
         .then(list => {
           const urls = list.filter(u => String(u).startsWith('https://'))
-            .map(u => u.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_900/'));
+            .map(u => u.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_1200/'));
           if (urls.length) isi(urls);
         })
-        .catch(err => console.error('Hero:', err));
-      let mulaiX = null;
-      hero.addEventListener('pointerdown', e => { if (!e.target.closest('a,button')) mulaiX = e.clientX; });
-      hero.addEventListener('pointerup', e => {
-        if (mulaiX !== null && Math.abs(e.clientX - mulaiX) > 40) geser(e.clientX < mulaiX ? 1 : -1);
-        mulaiX = null;
-      });
-      hero.addEventListener('pointercancel', () => { mulaiX = null; });
-      document.getElementById('heroKiri').onclick = () => geser(-1);
-      document.getElementById('heroKanan').onclick = () => geser(1);
+        .catch(err => console.error('Slideshow:', err));
     })();
   </script>
 </body>
