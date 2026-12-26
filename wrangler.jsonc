@@ -1,0 +1,15 @@
+{
+  // Konfigurasi Cloudflare Workers untuk web Lia Wasita (situs statis, tanpa build).
+  // "name" harus sama dengan nama Worker di dashboard Cloudflare.
+  "name": "web-liawasita",
+  "compatibility_date": "2026-12-17",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "."
+  },
+  // Link preview untuk tiap branch / pull request.
+  "preview_urls": true,
+  "previews": {}
+}
