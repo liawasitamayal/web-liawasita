@@ -20,40 +20,8 @@
 <meta content="630" property="og:image:height"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BeautySalon", "name": "Lia Wasita Make Up", "description": "Makeup pengantin adat dan modern, engagement, wisuda, dan private class. Kotabumi, Lampung Utara, sejak 2016.", "url": "https://web-liawasita.liawasitamayal.workers.dev/", "image": "https://web-liawasita.liawasitamayal.workers.dev/share.jpg", "address": {"@type": "PostalAddress", "streetAddress": "Jl. Pelangi 2 No. 75", "addressLocality": "Kotabumi", "addressRegion": "Lampung", "addressCountry": "ID"}, "sameAs": ["https://www.instagram.com/liawasita_90/"]}</script>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            serif: ['"Cormorant Garamond"', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-          },
-          colors: {
-            ivory: {
-              bg: '#FAF7F2',
-              card: '#F2ECE3',
-              border: '#E5DCCF',
-              text: '#2B2420',
-              muted: '#6E625B'
-            },
-            lux: {
-              bg: '#0E0D0C',
-              card: '#181614',
-              border: '#2E2922',
-              gold: '#C9A24B',
-              goldLight: '#EAD39C',
-              text: '#F7F5F0',
-              muted: '#A8A096'
-            }
-          }
-        }
-      }
-    }
-  </script>
+<link as="font" crossorigin="" href="font/cormorant-garamond-latin-v21.woff2" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="font/plus-jakarta-sans-latin-v12.woff2" rel="preload" type="font/woff2"/>
 <style>
   header{transition:background-color .35s,border-color .35s}
   @media (max-width:767px){
@@ -76,6 +44,8 @@
     }
   }
 </style>
+<!-- Tailwind dan font dari web sendiri. gaya.css dibuat ulang otomatis tiap deploy, lihat wrangler.jsonc -->
+<link href="gaya.css" rel="stylesheet"/>
 <link rel="preconnect" href="https://res.cloudinary.com"/>
 <link rel="preconnect" href="https://script.google.com"/>
 </head>

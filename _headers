@@ -1,0 +1,12 @@
+# Aturan keamanan dan cache untuk semua halaman
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'
+  X-Frame-Options: SAMEORIGIN
+
+# Nama file font memuat versinya, jadi aman disimpan lama di HP pengunjung
+/font/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

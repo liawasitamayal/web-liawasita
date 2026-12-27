@@ -12,3 +12,5 @@ node_modules
 .git
 .DS_Store
 .npmrc
+/tailwind.config.js
+/tailwind.sumber.css
