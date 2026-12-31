@@ -61,12 +61,22 @@
   #bookingBawah{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 16px calc(18px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;opacity:0;transform:translateY(28px) scale(.96);visibility:hidden;transition:transform .55s cubic-bezier(.2,.9,.25,1.15),opacity .35s,visibility .35s}
   #bookingBawah.tampil{opacity:1;transform:none;visibility:visible}
   #bookingBawah.tampil .tombol-emas{pointer-events:auto}
-  /* Tombol emas satin (HP): dipakai di foto pembuka dan tombol melayang */
-  .tombol-emas{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 26px;border-radius:999px;font-size:14px;font-weight:600;line-height:20px;letter-spacing:.01em;color:#2B2013;cursor:pointer;background:linear-gradient(105deg,#C79F4C,#E9CF94 32%,#F8ECCB 50%,#E3C27C 70%,#C29741);background-color:#C29741;box-shadow:0 10px 26px -6px rgba(60,40,8,.45),0 2px 6px rgba(60,40,8,.18),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(120,84,20,.25);transition:transform .2s}
-  .tombol-emas:active{transform:scale(.97)}
-  .tombol-emas::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-110%);animation:tombol-kilau 6s 1.5s ease-in-out infinite}
+  /* Tombol emas satin: booking di HP, paket favorit, dan private class.
+     tombol-garis: versi garis emas untuk paket lain, berubah jadi emas saat ditekan atau disorot */
+  .tombol-emas,.tombol-garis{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 26px;border-radius:999px;font-size:14px;font-weight:600;line-height:20px;letter-spacing:.01em;cursor:pointer}
+  .tombol-emas{color:#2B2013;background:linear-gradient(105deg,#C79F4C,#E9CF94 32%,#F8ECCB 50%,#E3C27C 70%,#C29741);background-color:#C29741;box-shadow:0 10px 26px -6px rgba(60,40,8,.45),0 2px 6px rgba(60,40,8,.18),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(120,84,20,.25);transition:transform .2s}
+  .tombol-garis{color:#EAD39C;background:linear-gradient(105deg,#1F1B15,#3A2F1C 50%,#1F1B15);box-shadow:inset 0 0 0 1px rgba(201,162,75,.7),0 8px 22px -10px rgba(201,162,75,.55);transition:transform .2s,color .3s,box-shadow .3s}
+  .tombol-garis::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#C79F4C,#F3DFAE 50%,#C29741);opacity:0;transition:opacity .3s}
+  .tombol-emas>*,.tombol-garis>*{position:relative;z-index:1}
+  .tombol-garis:active{color:#2B2013}.tombol-garis:active::before{opacity:1}
+  @media (hover:hover){.tombol-garis:hover{color:#2B2013}.tombol-garis:hover::before{opacity:1}.tombol-emas:hover,.tombol-garis:hover{transform:translateY(-2px)}.tombol-emas:hover .panah,.tombol-garis:hover .panah{transform:translateX(4px)}}
+  .tombol-emas:active,.tombol-garis:active{transform:scale(.97)}
+  .panah{flex-shrink:0;transition:transform .3s;animation:panah 2.4s ease-in-out infinite}
+  @keyframes panah{0%,60%,100%{translate:0}80%{translate:5px}}
+  .tombol-garis::after{background:linear-gradient(105deg,transparent 35%,rgba(243,223,174,.38) 50%,transparent 65%)!important}
+  .tombol-emas::after,.tombol-garis::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-110%);animation:tombol-kilau 6s 1.5s ease-in-out infinite}
   @keyframes tombol-kilau{0%{transform:translateX(-110%)}22%,100%{transform:translateX(110%)}}
-  @media (prefers-reduced-motion:reduce){.tombol-emas::after{animation:none}#bookingBawah{transition:none}}
+  @media (prefers-reduced-motion:reduce){.tombol-emas::after,.tombol-garis::after,.panah{animation:none}#bookingBawah{transition:none}}
   summary::-webkit-details-marker{display:none}
   /* Isian di bawah 16px bikin Safari iPhone nge-zoom sendiri saat diketuk */
   @media (max-width:1279px){ form input,form select,form textarea{font-size:16px!important} }
@@ -324,9 +334,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 </ul>
 </div>
 <div class="mt-8 pt-6 border-t border-lux-border">
-<button class="block w-full text-center bg-lux-bg border border-lux-gold/50 text-lux-goldLight font-semibold py-3.5 rounded-full hover:bg-lux-gold hover:text-lux-bg transition text-sm cursor-pointer" data-teks="pricelist_15" onclick="openLeadModal('Wedding - Makeup Only')" type="button">
-              Pilih Paket Makeup Only
-            </button>
+<button class="tombol-garis w-full" onclick="openLeadModal('Wedding - Makeup Only')" type="button"><span data-teks="pricelist_15">Pilih Paket Makeup Only</span><svg aria-hidden="true" class="panah" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 </div>
 <!-- PAKET 2: MAKEUP & ATTIRE -->
@@ -357,9 +365,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 </ul>
 </div>
 <div class="mt-8 pt-6 border-t border-lux-border">
-<button class="block w-full text-center bg-lux-gold text-lux-bg font-semibold py-3.5 rounded-full hover:bg-lux-goldLight transition text-sm shadow-md cursor-pointer" data-teks="pricelist_29" onclick="openLeadModal('Wedding - Makeup &amp; Attire')" type="button">
-              Pilih Paket Makeup &amp; Attire
-            </button>
+<button class="tombol-emas w-full" onclick="openLeadModal('Wedding - Makeup &amp; Attire')" type="button"><span data-teks="pricelist_29">Pilih Paket Makeup &amp; Attire</span><svg aria-hidden="true" class="panah" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 </div>
 </div>
@@ -370,19 +376,19 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 <div><h3 class="font-serif text-2xl font-bold text-white" data-teks="nonwedding_7">Prewedding Indoor</h3><p class="text-xs text-lux-muted mt-1" data-teks="nonwedding_8">Makeup & attire</p>
 <div class="my-4 pb-4 border-b border-lux-border"><p class="font-serif text-2xl font-bold text-lux-gold" data-teks="nonwedding_9">Rp 2.500.000</p></div>
 <ul class="space-y-2 text-sm"><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_2">Makeup</span></li><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_3">Softlens (normal)</span></li><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_4">1 pasang baju adat / modern</span></li><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_5">1 pasang aksesoris adat / modern</span></li></ul><p class="text-xs text-lux-muted mt-4" data-teks="nonwedding_10">Lokasi di Studio Lia Wasita. Luar kota: transport mulai Rp1.000.000, disesuaikan jarak.</p><p class="text-xs text-lux-muted mt-4" data-teks="nonwedding_11">DP booking minimal 50%.</p></div>
-<button type="button" class="mt-6 w-full cursor-pointer" onclick="openLeadModal('Prewedding Indoor')"><span class="block w-full text-center border border-lux-gold/50 text-lux-goldLight font-semibold py-3 rounded-full text-sm" data-teks="nonwedding_6">Pilih Paket</span></button>
+<button type="button" class="tombol-garis mt-6 w-full" onclick="openLeadModal('Prewedding Indoor')"><span data-teks="nonwedding_6">Pilih Paket</span><svg aria-hidden="true" class="panah" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 <div class="bg-lux-card rounded-3xl p-6 border border-lux-border flex flex-col justify-between">
 <div><h3 class="font-serif text-2xl font-bold text-white" data-teks="nonwedding_16">Engagement</h3><p class="text-xs text-lux-muted mt-1" data-teks="nonwedding_17">Juga untuk Aqiqah & Khitan</p>
 <div class="my-4 pb-4 border-b border-lux-border"><p class="font-serif text-2xl font-bold text-lux-gold" data-teks="nonwedding_18">Rp 1.000.000</p></div>
 <ul class="space-y-2 text-sm"><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_12">Makeup</span></li><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_13">Hijab style</span></li><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_14">Softlens (normal)</span></li></ul><p class="text-xs text-lux-muted mt-4" data-teks="nonwedding_19">Lokasi di Studio Lia Wasita.</p><p class="text-xs text-lux-muted mt-4" data-teks="nonwedding_20">DP booking minimal 50%.</p></div>
-<button type="button" class="mt-6 w-full cursor-pointer" onclick="openLeadModal('Engagement / Aqiqah / Khitan')"><span class="block w-full text-center border border-lux-gold/50 text-lux-goldLight font-semibold py-3 rounded-full text-sm" data-teks="nonwedding_15">Pilih Paket</span></button>
+<button type="button" class="tombol-garis mt-6 w-full" onclick="openLeadModal('Engagement / Aqiqah / Khitan')"><span data-teks="nonwedding_15">Pilih Paket</span><svg aria-hidden="true" class="panah" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 <div class="bg-lux-card rounded-3xl p-6 border border-lux-border flex flex-col justify-between">
 <div><h3 class="font-serif text-2xl font-bold text-white" data-teks="nonwedding_22">Graduation & Party</h3><p class="text-xs text-lux-muted mt-1" data-teks="nonwedding_23">Juga untuk Bridesmaid</p>
 <div class="my-4 pb-4 border-b border-lux-border"><p class="font-serif text-2xl font-bold text-lux-gold" data-teks="nonwedding_24">Reguler Rp 350.000</p><p class="font-serif text-2xl font-bold text-lux-gold" data-teks="nonwedding_25">Premium Rp 500.000</p></div>
 <ul class="space-y-2 text-sm"></ul><p class="text-xs text-lux-muted mt-4" data-teks="nonwedding_26">Lokasi di Studio Lia Wasita. Luar kota minimal 5 orang dan wajib Premium.</p><p class="text-xs text-lux-muted mt-4" data-teks="nonwedding_27">DP booking minimal 50%.</p></div>
-<button type="button" class="mt-6 w-full cursor-pointer" onclick="openLeadModal('Graduation / Bridesmaid / Party')"><span class="block w-full text-center border border-lux-gold/50 text-lux-goldLight font-semibold py-3 rounded-full text-sm" data-teks="nonwedding_21">Pilih Paket</span></button>
+<button type="button" class="tombol-garis mt-6 w-full" onclick="openLeadModal('Graduation / Bridesmaid / Party')"><span data-teks="nonwedding_21">Pilih Paket</span><svg aria-hidden="true" class="panah" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 </div>
 </div>
@@ -428,9 +434,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 </ul>
 </div>
 <div class="mt-8">
-<button class="block w-full text-center bg-lux-gold text-lux-bg font-semibold py-3.5 rounded-full hover:bg-lux-goldLight transition text-sm cursor-pointer" data-teks="private-class_22" onclick="openLeadModal('Private Class For Professional')" type="button">
-              Daftar Private Class via WA
-            </button>
+<button class="tombol-emas w-full" onclick="openLeadModal('Private Class For Professional')" type="button"><span data-teks="private-class_22">Daftar Private Class via WA</span><svg aria-hidden="true" class="panah" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 </div>
 </div>
