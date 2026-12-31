@@ -45,6 +45,14 @@
   @keyframes logo-kilau{0%,16%{background-position:100% 0}36%,100%{background-position:0 0}}
   /* Pengunjung yang menyalakan "Kurangi Gerakan" di HP melihat logo diam */
   @media (prefers-reduced-motion:reduce){.logo-gerak img,.logo-gerak::after{animation:none}}
+  /* Tentang: kain satin bergerak pelan di belakang foto, fotonya mengambang halus */
+  .satin{position:absolute;top:0;left:0;right:0;height:520px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 55%,transparent 92%);mask-image:linear-gradient(#000 55%,transparent 92%)}
+  .satin::before{content:"";position:absolute;inset:-14%;background:url("satin.webp") center/cover;animation:satin 14s ease-in-out infinite alternate;will-change:transform}
+  #fotoTentang{animation:mengambang 7s ease-in-out infinite alternate}
+  @media (min-width:768px){.satin{height:auto;bottom:0;right:42%;-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 82%);mask-image:linear-gradient(90deg,#000 45%,transparent 82%)}}
+  @keyframes satin{from{transform:translate(-4%,-3%) scale(1) rotate(-1deg)}to{transform:translate(4%,3%) scale(1.1) rotate(2deg)}}
+  @keyframes mengambang{from{transform:translateY(5px)}to{transform:translateY(-7px)}}
+  @media (prefers-reduced-motion:reduce){.satin::before,#fotoTentang{animation:none}}
   /* Tombol booking bawah layar HP */
   #bookingBawah{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(14,13,12,.94);border-top:1px solid rgba(201,162,75,.35);transform:translateY(110%);visibility:hidden;transition:transform .3s,visibility .3s}
   #bookingBawah.tampil{transform:none;visibility:visible}
@@ -189,8 +197,9 @@
 </div>
 </section>
 <!-- TENTANG LIA WASITA (DINAMIS DARI TAB TEKS + BACA SELENGKAPNYA) -->
-<section class="py-16 sm:py-24 bg-ivory-card/60 border-t border-ivory-border" id="tentang">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 grid md:grid-cols-12 gap-10 items-center">
+<section class="relative overflow-hidden py-16 sm:py-24 bg-ivory-card/60 border-t border-ivory-border" id="tentang">
+  <div aria-hidden="true" class="satin"></div>
+  <div class="relative max-w-5xl mx-auto px-4 sm:px-6 grid md:grid-cols-12 gap-10 items-center">
     <!-- Foto Profil tanpa background (bisa diganti dari GSheet, kunci: foto_tentang_transparan) -->
     <div class="md:col-span-5">
       <img alt="Tentang Lia Wasita" class="block w-full h-auto max-w-[260px] sm:max-w-xs mx-auto" height="1000" id="fotoTentang" src="foto-tentang.webp" style="-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent); mask-image:linear-gradient(to bottom,#000 72%,transparent);" width="680"/>
