@@ -782,10 +782,12 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
           const n = fotos.length;
           const bingkai = el('div', 'overflow-hidden');
           const rel = el('div', 'flex');
-          rel.style.touchAction = 'pan-y';
+          // Sentuhan dibaca di bingkai yang diam. Kalau dipasang di rel (yang digeser transform) atau di fotonya,
+          // Safari iPhone bisa tidak menangkap sentuhannya.
+          bingkai.style.cssText = 'touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent';
           const urutan = n > 1 ? [fotos[n - 1], ...fotos, fotos[0]] : fotos;
           urutan.forEach(f => {
-            const img = el('img', 'w-full shrink-0 aspect-[3/4] object-cover select-none');
+            const img = el('img', 'w-full shrink-0 aspect-[3/4] object-cover select-none pointer-events-none');
             img.onerror = () => { img.onerror = null; img.src = f.foto; };
             img.src = alamatFoto(f.foto, 900);
             img.alt = f.judul;
@@ -815,16 +817,16 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
             zoom.img.style.transition = 'transform .55s ' + lewat;
             zoom.img.style.transform = 'none';
             zoom = null;
-            rel.style.touchAction = 'pan-y';
-            rel.style.cursor = 'zoom-in';
+            bingkai.style.touchAction = 'pan-y';
+            bingkai.style.cursor = 'zoom-in';
             jadwal();
           };
           const zoomMasuk = e => {
             const k = bingkai.getBoundingClientRect();
             zoom = { img: rel.children[i], x: 0, y: 0 };
             zoom.img.style.transformOrigin = '0 0';
-            rel.style.touchAction = 'none';
-            rel.style.cursor = 'zoom-out';
+            bingkai.style.touchAction = 'none';
+            bingkai.style.cursor = 'zoom-out';
             zoomKe((e.clientX - k.left) * (1 - SKALA), (e.clientY - k.top) * (1 - SKALA), true);
             timerZoom = setTimeout(zoomKeluar, 5000);
           };
@@ -854,16 +856,17 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
           };
           // Jari: seret untuk pindah foto (atau menggeser foto yang sedang di-zoom), ketuk untuk zoom
           let awal = null;
-          rel.style.cursor = 'zoom-in';
-          rel.addEventListener('pointerdown', e => {
+          bingkai.addEventListener('touchstart', () => {}, { passive: true }); // Safari iPhone: pastikan area ini didaftarkan sebagai area sentuh
+          bingkai.style.cursor = 'zoom-in';
+          bingkai.addEventListener('pointerdown', e => {
             if (sibuk || awal || e.button) return;
             awal = { id: e.pointerId, x: e.clientX, y: e.clientY, zx: zoom && zoom.x, zy: zoom && zoom.y };
             disentuh = true;
             clearTimeout(timerGeser);
             clearTimeout(timerZoom);
-            rel.setPointerCapture(e.pointerId);
+            bingkai.setPointerCapture(e.pointerId);
           });
-          rel.addEventListener('pointermove', e => {
+          bingkai.addEventListener('pointermove', e => {
             if (!awal || e.pointerId !== awal.id) return;
             const dx = e.clientX - awal.x, dy = e.clientY - awal.y;
             if (Math.hypot(dx, dy) > 8) awal.seret = true;
@@ -885,8 +888,8 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
               else { taruh(true); jadwal(); }
             }
           };
-          rel.addEventListener('pointerup', e => lepas(e, false));
-          rel.addEventListener('pointercancel', e => lepas(e, true));
+          bingkai.addEventListener('pointerup', e => lepas(e, false));
+          bingkai.addEventListener('pointercancel', e => lepas(e, true));
           if (n > 1) {
             taruh(false);
             hitung = el('span', 'text-xs text-ivory-muted w-12 text-center', '1 / ' + n);
