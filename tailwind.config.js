@@ -19,7 +19,8 @@ module.exports = {
           bg: '#0E0D0C',
           card: '#181614',
           border: '#2E2922',
-          gold: '#C9A24B',
+          gold: '#D8B878',      // emas di latar gelap
+          goldTua: '#8F6B2E',   // tulisan emas di latar terang, supaya gampang dibaca
           goldLight: '#EAD39C',
           text: '#F7F5F0',
           muted: '#A8A096'

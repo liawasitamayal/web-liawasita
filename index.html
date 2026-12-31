@@ -29,6 +29,7 @@
     header.atas{background:transparent!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
     header.atas a img{filter:brightness(0) invert(1)}
     header.atas a [data-teks="atas_1"]{color:#fff!important}
+    header.atas a [data-teks="atas_2"]{color:#D8B878!important}
     header.atas button[aria-label="Buka Menu"]{background:rgba(0,0,0,.25)!important;border-color:transparent!important;color:#fff!important}
   }
   /* Logo: berputar sekali, disusul kilau emas, lalu diam. Satu putaran 9 detik.
@@ -45,6 +46,39 @@
   @keyframes logo-kilau{0%,16%{background-position:100% 0}36%,100%{background-position:0 0}}
   /* Pengunjung yang menyalakan "Kurangi Gerakan" di HP melihat logo diam */
   @media (prefers-reduced-motion:reduce){.logo-gerak img,.logo-gerak::after{animation:none}}
+  /* Tentang: kain satin bergerak pelan, foto bergoyang halus dengan efek kedalaman,
+     dan cahaya putih lembut di belakangnya */
+  .satin{position:absolute;top:0;left:0;right:0;height:520px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 55%,transparent 92%);mask-image:linear-gradient(#000 55%,transparent 92%)}
+  .satin::before{content:"";position:absolute;inset:-14%;background:url("satin.webp") center/cover;animation:satin 14s ease-in-out infinite alternate;will-change:transform}
+  .foto-hidup{position:relative;perspective:800px}
+  .foto-hidup::before{content:"";position:absolute;inset:-4% -6% 12%;background:radial-gradient(closest-side,rgba(255,254,250,.8),transparent);animation:cahaya 5s ease-in-out infinite alternate}
+  #fotoTentang{position:relative;transform-origin:50% 100%;animation:hidup 6s ease-in-out infinite alternate}
+  @media (min-width:768px){.satin{height:auto;bottom:0;right:42%;-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 82%);mask-image:linear-gradient(90deg,#000 45%,transparent 82%)}}
+  @keyframes satin{from{transform:translate(-4%,-3%) scale(1) rotate(-1deg)}to{transform:translate(4%,3%) scale(1.1) rotate(2deg)}}
+  @keyframes hidup{from{transform:translate(-5px,3px) rotateY(-9deg) scale(1)}to{transform:translate(5px,-3px) rotateY(9deg) scale(1.035)}}
+  @keyframes cahaya{from{opacity:.45;transform:scale(.94)}to{opacity:1;transform:scale(1.08)}}
+  @media (prefers-reduced-motion:reduce){.satin::before,#fotoTentang,.foto-hidup::before{animation:none}}
+  /* Tombol booking bawah layar HP */
+  #bookingBawah{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 16px calc(18px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;opacity:0;transform:translateY(28px) scale(.96);visibility:hidden;transition:transform .55s cubic-bezier(.2,.9,.25,1.15),opacity .35s,visibility .35s}
+  #bookingBawah.tampil{opacity:1;transform:none;visibility:visible}
+  #bookingBawah.tampil .tombol-emas{pointer-events:auto}
+  /* Tombol emas satin: booking di HP, paket favorit, dan private class.
+     tombol-garis: versi garis emas untuk paket lain, berubah jadi emas saat ditekan atau disorot */
+  .tombol-emas,.tombol-garis{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 26px;border-radius:999px;font-size:14px;font-weight:600;line-height:20px;letter-spacing:.01em;cursor:pointer}
+  .tombol-emas{color:#2B2013;background:linear-gradient(105deg,#C79F4C,#E9CF94 32%,#F8ECCB 50%,#E3C27C 70%,#C29741);background-color:#C29741;box-shadow:0 10px 26px -6px rgba(60,40,8,.45),0 2px 6px rgba(60,40,8,.18),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(120,84,20,.25);transition:transform .2s}
+  .tombol-garis{color:#EAD39C;background:linear-gradient(105deg,#1F1B15,#3A2F1C 50%,#1F1B15);box-shadow:inset 0 0 0 1px rgba(201,162,75,.7),0 8px 22px -10px rgba(201,162,75,.55);transition:transform .2s,color .3s,box-shadow .3s}
+  .tombol-garis::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#C79F4C,#F3DFAE 50%,#C29741);opacity:0;transition:opacity .3s}
+  .tombol-emas>*,.tombol-garis>*{position:relative;z-index:1}
+  .tombol-garis:active{color:#2B2013}.tombol-garis:active::before{opacity:1}
+  @media (hover:hover){.tombol-garis:hover{color:#2B2013}.tombol-garis:hover::before{opacity:1}.tombol-emas:hover,.tombol-garis:hover{transform:translateY(-2px)}.tombol-emas:hover .panah,.tombol-garis:hover .panah{transform:translateX(4px)}}
+  .tombol-emas:active,.tombol-garis:active{transform:scale(.97)}
+  .panah{flex-shrink:0;transition:transform .3s;animation:panah 2.4s ease-in-out infinite}
+  @keyframes panah{0%,60%,100%{translate:0}80%{translate:5px}}
+  .tombol-garis::after{background:linear-gradient(105deg,transparent 35%,rgba(243,223,174,.38) 50%,transparent 65%)!important}
+  .tombol-emas::after,.tombol-garis::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-110%);animation:tombol-kilau 6s 1.5s ease-in-out infinite}
+  @keyframes tombol-kilau{0%{transform:translateX(-110%)}22%,100%{transform:translateX(110%)}}
+  @media (prefers-reduced-motion:reduce){.tombol-emas::after,.tombol-garis::after,.panah{animation:none}#bookingBawah{transition:none}}
+  summary::-webkit-details-marker{display:none}
   /* Isian di bawah 16px bikin Safari iPhone nge-zoom sendiri saat diketuk */
   @media (max-width:1279px){ form input,form select,form textarea{font-size:16px!important} }
   @media (max-width:479px){ #leadTanggal,#leadWa{padding-left:10px;padding-right:8px} #leadTanggal::-webkit-calendar-picker-indicator{margin-left:0} }
@@ -72,7 +106,7 @@
       <span class="logo-gerak"><img alt="Lia Wasita Logo" class="h-11 sm:h-12 w-auto object-contain" onerror="this.style.display='none'" src="logo-kecil.webp"/></span>
       <div class="whitespace-nowrap">
         <span class="font-serif text-lg sm:text-xl font-bold tracking-wider text-ivory-text block leading-none" data-teks="atas_1">LIA WASITA</span>
-        <span class="text-[9px] tracking-[0.2em] uppercase text-lux-gold font-semibold block mt-1" data-teks="atas_2">Professional Makeup Artist</span>
+        <span class="text-[9px] tracking-[0.2em] uppercase text-lux-goldTua font-semibold block mt-1" data-teks="atas_2">Professional Makeup Artist</span>
       </div>
     </a>
 
@@ -147,7 +181,7 @@
 <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(to top,rgba(14,13,12,.9) var(--belakang-toolbar,0px),rgba(14,13,12,.45) calc(35% + var(--belakang-toolbar,0px)),transparent calc(60% + var(--belakang-toolbar,0px)))"></div>
 <div class="absolute inset-x-0 px-6 pb-5 text-center" style="bottom:var(--belakang-toolbar,0px)">
 <h1 class="font-serif text-3xl font-bold leading-tight text-white"><span data-teks="utama_2">Soft Glam &amp; Adat Elegansi untuk</span> <span class="italic text-lux-gold" data-teks="utama_3">Hari Pentingmu.</span></h1>
-<button type="button" class="mt-5 bg-lux-gold text-lux-bg font-semibold px-8 py-3.5 rounded-full text-sm" data-teks="utama_5" onclick="openLeadModal('Cek Jadwal &amp; Booking Makeup')">Cek Jadwal &amp; Booking via WA</button>
+<button type="button" class="tombol-emas mt-5" onclick="openLeadModal('Cek Jadwal &amp; Booking Makeup')"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.6c-.3 2.9 3.2 6.6 6.3 6.4l.8-1.7-2-1.1-1 .9c-1-.4-1.9-1.3-2.3-2.3l.9-1-1-2z"/></svg><span data-teks="utama_5">Cek Jadwal &amp; Booking via WA</span></button>
 <div class="mt-4"><a class="text-white text-sm border-b border-lux-gold pb-1" data-teks="utama_6" href="#pricelist">Lihat Paket Harga</a></div>
 <div class="mt-4 flex justify-between text-white text-3xl"><button type="button" id="heroKiri" class="px-3" aria-label="Foto sebelumnya">←</button><button type="button" id="heroKanan" class="px-3" aria-label="Foto berikutnya">→</button></div>
 </div>
@@ -156,8 +190,8 @@
 <div class="max-w-6xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-12 items-center">
 <div class="space-y-6 text-center md:text-left">
 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-ivory-card border border-ivory-border text-ivory-muted text-xs font-semibold tracking-widest uppercase">
-<span class="text-lux-gold">✦</span> <span data-teks="utama_1">Sejak 2016 • 1000+ Klien</span> </div>
-<h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-ivory-text"> <span data-teks="utama_2">Soft Glam &amp; Adat Elegansi untuk</span> <span class="italic text-lux-gold" data-teks="utama_3">Hari Pentingmu.</span>
+<span class="text-lux-goldTua">✦</span> <span data-teks="utama_1">Sejak 2016 • 1000+ Klien</span> </div>
+<h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-ivory-text"> <span data-teks="utama_2">Soft Glam &amp; Adat Elegansi untuk</span> <span class="italic text-lux-goldTua" data-teks="utama_3">Hari Pentingmu.</span>
 </h1>
 <p class="text-ivory-muted text-sm sm:text-base leading-relaxed max-w-lg mx-auto md:mx-0" data-teks="utama_4">Menghadirkan riasan pengantin adat modern yang flawless, tahan lama, dan menonjolkan karakter kecantikan alami Anda. Berbasis di Kotabumi, melayani seluruh wilayah dalam dan luar kota</p>
 <div class="flex flex-col sm:flex-row gap-3.5 justify-center md:justify-start pt-2">
@@ -185,11 +219,14 @@
 </div>
 </section>
 <!-- TENTANG LIA WASITA (DINAMIS DARI TAB TEKS + BACA SELENGKAPNYA) -->
-<section class="py-16 sm:py-24 bg-ivory-card/60 border-t border-ivory-border" id="tentang">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 grid md:grid-cols-12 gap-10 items-center">
+<section class="relative overflow-hidden py-16 sm:py-24 bg-ivory-card/60 border-t border-ivory-border" id="tentang">
+  <div aria-hidden="true" class="satin"></div>
+  <div class="relative max-w-5xl mx-auto px-4 sm:px-6 grid md:grid-cols-12 gap-10 items-center">
     <!-- Foto Profil tanpa background (bisa diganti dari GSheet, kunci: foto_tentang_transparan) -->
     <div class="md:col-span-5">
-      <img alt="Tentang Lia Wasita" class="block w-full h-auto max-w-[260px] sm:max-w-xs mx-auto" height="1000" id="fotoTentang" src="foto-tentang.webp" style="-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent); mask-image:linear-gradient(to bottom,#000 72%,transparent);" width="680"/>
+      <div class="foto-hidup">
+        <img alt="Tentang Lia Wasita" class="block w-full h-auto max-w-[260px] sm:max-w-xs mx-auto" height="1000" id="fotoTentang" src="foto-tentang.webp" style="-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent); mask-image:linear-gradient(to bottom,#000 72%,transparent);" width="680"/>
+      </div>
     </div>
 
     <!-- Judul & Narasi Ringkas 3 Baris -->
@@ -208,7 +245,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
       </div>
 
       <div class="pt-1">
-        <button class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-lux-gold hover:text-ivory-text transition cursor-pointer" onclick="const b=document.getElementById('boxNarasi'),f=document.getElementById('fadeNarasi'); if(!b.dataset.open){b.style.maxHeight=b.scrollHeight+'px';b.dataset.open='1';f.classList.add('opacity-0');this.textContent='Tutup Cerita ↑';}else{b.style.maxHeight='5.5rem';delete b.dataset.open;f.classList.remove('opacity-0');this.textContent='Baca Selengkapnya ↓';}" type="button">
+        <button class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-lux-goldTua hover:text-ivory-text transition cursor-pointer" onclick="const b=document.getElementById('boxNarasi'),f=document.getElementById('fadeNarasi'); if(!b.dataset.open){b.style.maxHeight=b.scrollHeight+'px';b.dataset.open='1';f.classList.add('opacity-0');this.textContent='Tutup Cerita ↑';}else{b.style.maxHeight='5.5rem';delete b.dataset.open;f.classList.remove('opacity-0');this.textContent='Baca Selengkapnya ↓';}" type="button">
           Baca Selengkapnya ↓
         </button>
       </div>
@@ -219,7 +256,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 <section class="py-16 sm:py-20 bg-white border-t border-ivory-border" id="portofolio">
 <div class="max-w-6xl mx-auto px-4 sm:px-6">
 <div class="text-center max-w-2xl mx-auto mb-12">
-<span class="text-xs font-bold tracking-[0.25em] uppercase text-lux-gold" data-teks="portofolio_1">Galeri Karya</span>
+<span class="text-xs font-bold tracking-[0.25em] uppercase text-lux-goldTua" data-teks="portofolio_1">Galeri Karya</span>
 <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ivory-text mt-2" data-teks="portofolio_2">Portofolio Riasan</h2>
 <p class="text-ivory-muted text-sm mt-2" data-teks="portofolio_3">Sentuhan riasan detail dengan complexion matang dan awet untuk berbagai momen spesial Anda.</p>
 </div>
@@ -253,7 +290,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 </div>
 </div>
 <div class="text-center mt-10">
-<a class="inline-flex items-center gap-2 text-sm font-semibold text-lux-gold hover:text-ivory-text transition" data-teks="portofolio_4" href="https://www.instagram.com/liawasita_90/" target="_blank">
+<a class="inline-flex items-center gap-2 text-sm font-semibold text-lux-goldTua hover:text-ivory-text transition" data-teks="portofolio_4" href="https://www.instagram.com/liawasita_90/" target="_blank">
           Lihat portofolio lainnya di Instagram @liawasita_90 →
         </a>
 </div>
@@ -298,9 +335,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 </ul>
 </div>
 <div class="mt-8 pt-6 border-t border-lux-border">
-<button class="block w-full text-center bg-lux-bg border border-lux-gold/50 text-lux-goldLight font-semibold py-3.5 rounded-full hover:bg-lux-gold hover:text-lux-bg transition text-sm cursor-pointer" data-teks="pricelist_15" onclick="openLeadModal('Wedding - Makeup Only')" type="button">
-              Pilih Paket Makeup Only
-            </button>
+<button class="tombol-garis w-full" onclick="openLeadModal('Wedding - Makeup Only')" type="button"><span data-teks="pricelist_15">Pilih Paket Makeup Only</span><svg aria-hidden="true" class="panah" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 </div>
 <!-- PAKET 2: MAKEUP & ATTIRE -->
@@ -331,9 +366,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 </ul>
 </div>
 <div class="mt-8 pt-6 border-t border-lux-border">
-<button class="block w-full text-center bg-lux-gold text-lux-bg font-semibold py-3.5 rounded-full hover:bg-lux-goldLight transition text-sm shadow-md cursor-pointer" data-teks="pricelist_29" onclick="openLeadModal('Wedding - Makeup &amp; Attire')" type="button">
-              Pilih Paket Makeup &amp; Attire
-            </button>
+<button class="tombol-emas w-full" onclick="openLeadModal('Wedding - Makeup &amp; Attire')" type="button"><span data-teks="pricelist_29">Pilih Paket Makeup &amp; Attire</span><svg aria-hidden="true" class="panah" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 </div>
 </div>
@@ -344,19 +377,19 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 <div><h3 class="font-serif text-2xl font-bold text-white" data-teks="nonwedding_7">Prewedding Indoor</h3><p class="text-xs text-lux-muted mt-1" data-teks="nonwedding_8">Makeup & attire</p>
 <div class="my-4 pb-4 border-b border-lux-border"><p class="font-serif text-2xl font-bold text-lux-gold" data-teks="nonwedding_9">Rp 2.500.000</p></div>
 <ul class="space-y-2 text-sm"><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_2">Makeup</span></li><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_3">Softlens (normal)</span></li><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_4">1 pasang baju adat / modern</span></li><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_5">1 pasang aksesoris adat / modern</span></li></ul><p class="text-xs text-lux-muted mt-4" data-teks="nonwedding_10">Lokasi di Studio Lia Wasita. Luar kota: transport mulai Rp1.000.000, disesuaikan jarak.</p><p class="text-xs text-lux-muted mt-4" data-teks="nonwedding_11">DP booking minimal 50%.</p></div>
-<button type="button" class="mt-6 w-full cursor-pointer" onclick="openLeadModal('Prewedding Indoor')"><span class="block w-full text-center border border-lux-gold/50 text-lux-goldLight font-semibold py-3 rounded-full text-sm" data-teks="nonwedding_6">Pilih Paket</span></button>
+<button type="button" class="tombol-garis mt-6 w-full" onclick="openLeadModal('Prewedding Indoor')"><span data-teks="nonwedding_6">Pilih Paket</span><svg aria-hidden="true" class="panah" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 <div class="bg-lux-card rounded-3xl p-6 border border-lux-border flex flex-col justify-between">
 <div><h3 class="font-serif text-2xl font-bold text-white" data-teks="nonwedding_16">Engagement</h3><p class="text-xs text-lux-muted mt-1" data-teks="nonwedding_17">Juga untuk Aqiqah & Khitan</p>
 <div class="my-4 pb-4 border-b border-lux-border"><p class="font-serif text-2xl font-bold text-lux-gold" data-teks="nonwedding_18">Rp 1.000.000</p></div>
 <ul class="space-y-2 text-sm"><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_12">Makeup</span></li><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_13">Hijab style</span></li><li class="flex gap-2"><span class="text-lux-gold">✓</span><span class="" data-teks="nonwedding_14">Softlens (normal)</span></li></ul><p class="text-xs text-lux-muted mt-4" data-teks="nonwedding_19">Lokasi di Studio Lia Wasita.</p><p class="text-xs text-lux-muted mt-4" data-teks="nonwedding_20">DP booking minimal 50%.</p></div>
-<button type="button" class="mt-6 w-full cursor-pointer" onclick="openLeadModal('Engagement / Aqiqah / Khitan')"><span class="block w-full text-center border border-lux-gold/50 text-lux-goldLight font-semibold py-3 rounded-full text-sm" data-teks="nonwedding_15">Pilih Paket</span></button>
+<button type="button" class="tombol-garis mt-6 w-full" onclick="openLeadModal('Engagement / Aqiqah / Khitan')"><span data-teks="nonwedding_15">Pilih Paket</span><svg aria-hidden="true" class="panah" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 <div class="bg-lux-card rounded-3xl p-6 border border-lux-border flex flex-col justify-between">
 <div><h3 class="font-serif text-2xl font-bold text-white" data-teks="nonwedding_22">Graduation & Party</h3><p class="text-xs text-lux-muted mt-1" data-teks="nonwedding_23">Juga untuk Bridesmaid</p>
 <div class="my-4 pb-4 border-b border-lux-border"><p class="font-serif text-2xl font-bold text-lux-gold" data-teks="nonwedding_24">Reguler Rp 350.000</p><p class="font-serif text-2xl font-bold text-lux-gold" data-teks="nonwedding_25">Premium Rp 500.000</p></div>
 <ul class="space-y-2 text-sm"></ul><p class="text-xs text-lux-muted mt-4" data-teks="nonwedding_26">Lokasi di Studio Lia Wasita. Luar kota minimal 5 orang dan wajib Premium.</p><p class="text-xs text-lux-muted mt-4" data-teks="nonwedding_27">DP booking minimal 50%.</p></div>
-<button type="button" class="mt-6 w-full cursor-pointer" onclick="openLeadModal('Graduation / Bridesmaid / Party')"><span class="block w-full text-center border border-lux-gold/50 text-lux-goldLight font-semibold py-3 rounded-full text-sm" data-teks="nonwedding_21">Pilih Paket</span></button>
+<button type="button" class="tombol-garis mt-6 w-full" onclick="openLeadModal('Graduation / Bridesmaid / Party')"><span data-teks="nonwedding_21">Pilih Paket</span><svg aria-hidden="true" class="panah" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 </div>
 </div>
@@ -402,11 +435,40 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 </ul>
 </div>
 <div class="mt-8">
-<button class="block w-full text-center bg-lux-gold text-lux-bg font-semibold py-3.5 rounded-full hover:bg-lux-goldLight transition text-sm cursor-pointer" data-teks="private-class_22" onclick="openLeadModal('Private Class For Professional')" type="button">
-              Daftar Private Class via WA
-            </button>
+<button class="tombol-emas w-full" onclick="openLeadModal('Private Class For Professional')" type="button"><span data-teks="private-class_22">Daftar Private Class via WA</span><svg aria-hidden="true" class="panah" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 </div>
+</div>
+</div>
+</section>
+<!-- TANYA JAWAB. Isinya ringkasan S&K: kalau S&K berubah, ubah juga di sini (atau lewat Sheet, kunci faq_...) -->
+<section class="py-16 sm:py-20 bg-white border-t border-ivory-border" id="tanya-jawab">
+<div class="max-w-3xl mx-auto px-4 sm:px-6">
+<div class="text-center mb-8">
+<span class="text-xs font-bold tracking-[0.25em] uppercase text-lux-goldTua" data-teks="faq_1">Tanya Jawab</span>
+<h2 class="font-serif text-3xl sm:text-4xl font-bold text-ivory-text mt-2" data-teks="faq_2">Yang Sering Ditanyakan</h2>
+</div>
+<div class="space-y-3">
+<details class="group bg-ivory-bg rounded-2xl border border-ivory-border">
+<summary class="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none font-semibold text-sm sm:text-base text-ivory-text"><span data-teks="faq_3">Berapa DP untuk booking?</span><span aria-hidden="true" class="text-lux-goldTua text-2xl leading-none transition-transform group-open:rotate-45">+</span></summary>
+<p class="px-5 pb-5 text-sm text-ivory-muted leading-relaxed"><span data-teks="faq_4">Paket wedding minimal</span> <span data-teks="tnc_18">Rp 1.000.000</span>. <span data-teks="faq_5">Paket non-wedding minimal 50% dari harga paket. Tanggal Anda terkunci setelah bukti transfer DP dikirim ke Admin.</span></p>
+</details>
+<details class="group bg-ivory-bg rounded-2xl border border-ivory-border">
+<summary class="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none font-semibold text-sm sm:text-base text-ivory-text"><span data-teks="faq_6">Kapan harus lunas?</span><span aria-hidden="true" class="text-lux-goldTua text-2xl leading-none transition-transform group-open:rotate-45">+</span></summary>
+<p class="px-5 pb-5 text-sm text-ivory-muted leading-relaxed"><span data-teks="tnc_21">Maksimal H-2</span> <span data-teks="tnc_22">sebelum acara</span>.</p>
+</details>
+<details class="group bg-ivory-bg rounded-2xl border border-ivory-border">
+<summary class="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none font-semibold text-sm sm:text-base text-ivory-text"><span data-teks="faq_7">Bisa untuk acara di luar Kotabumi?</span><span aria-hidden="true" class="text-lux-goldTua text-2xl leading-none transition-transform group-open:rotate-45">+</span></summary>
+<p class="px-5 pb-5 text-sm text-ivory-muted leading-relaxed"><span data-teks="faq_8">Bisa. Ada tambahan biaya transport sesuai jarak, dan penginapan jika diperlukan. Khusus Graduation dan Party di luar kota, minimal 5 orang dengan paket Premium.</span></p>
+</details>
+<details class="group bg-ivory-bg rounded-2xl border border-ivory-border">
+<summary class="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none font-semibold text-sm sm:text-base text-ivory-text"><span data-teks="faq_9">Kalau tanggal acara berubah?</span><span aria-hidden="true" class="text-lux-goldTua text-2xl leading-none transition-transform group-open:rotate-45">+</span></summary>
+<p class="px-5 pb-5 text-sm text-ivory-muted leading-relaxed"><span data-teks="faq_10">Bisa pindah tanggal 1 kali, paling jauh 2 bulan, selama Lia Wasita masih kosong di tanggal barunya.</span></p>
+</details>
+<details class="group bg-ivory-bg rounded-2xl border border-ivory-border">
+<summary class="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none font-semibold text-sm sm:text-base text-ivory-text"><span data-teks="faq_11">Kalau batal, apakah DP kembali?</span><span aria-hidden="true" class="text-lux-goldTua text-2xl leading-none transition-transform group-open:rotate-45">+</span></summary>
+<p class="px-5 pb-5 text-sm text-ivory-muted leading-relaxed"><span data-teks="faq_12">Kalau pembatalan dari Anda, DP hangus. Kalau Lia Wasita yang berhalangan karena kondisi darurat, DP dikembalikan 100%.</span></p>
+</details>
 </div>
 </div>
 </section>
@@ -414,7 +476,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 <section class="py-16 sm:py-20 bg-ivory-bg text-ivory-text border-t border-ivory-border" id="tnc">
 <div class="max-w-5xl mx-auto px-4 sm:px-6">
 <div class="text-center max-w-2xl mx-auto mb-12">
-<span class="text-xs font-bold tracking-[0.25em] uppercase text-lux-gold" data-teks="tnc_1">Informasi Penting</span>
+<span class="text-xs font-bold tracking-[0.25em] uppercase text-lux-goldTua" data-teks="tnc_1">Informasi Penting</span>
 <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ivory-text mt-2" data-teks="tnc_2">Terms &amp; Conditions</h2>
 <p class="text-ivory-muted text-sm mt-2" data-teks="tnc_3">Ketentuan pemesanan dan pembayaran resmi Lia Wasita Make Up.</p>
 </div>
@@ -433,14 +495,14 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 <div>
 <h3 class="font-serif text-2xl font-bold text-ivory-text" data-teks="tnc_16">Ketentuan Pembayaran</h3>
 <ul class="mt-4 space-y-3 text-sm text-ivory-text">
-<li><span data-teks="tnc_17">• DP Minimal:</span> <strong class="text-lux-gold" data-teks="tnc_18">Rp 1.000.000</strong> <em data-teks="tnc_19">(Non-Refundable, kecuali pembatalan dari pihak MUA)</em></li>
+<li><span data-teks="tnc_17">• DP Minimal:</span> <strong class="text-lux-goldTua" data-teks="tnc_18">Rp 1.000.000</strong> <em data-teks="tnc_19">(Non-Refundable, kecuali pembatalan dari pihak MUA)</em></li>
 <li><span class="" data-teks="nonwedding_28">• DP paket non-wedding (Prewedding, Engagement, Graduation, Party): minimal 50%.</span></li>
-<li><span data-teks="tnc_20">• Pelunasan:</span> <strong class="text-lux-gold" data-teks="tnc_21">Maksimal H-2</strong> <span data-teks="tnc_22">sebelum acara</span></li>
+<li><span data-teks="tnc_20">• Pelunasan:</span> <strong class="text-lux-goldTua" data-teks="tnc_21">Maksimal H-2</strong> <span data-teks="tnc_22">sebelum acara</span></li>
 </ul>
 <div class="mt-6 bg-white p-4 rounded-2xl border border-ivory-border shadow-sm">
 <span class="text-xs text-ivory-muted block" data-teks="tnc_23">Transfer Resmi Hanya ke:</span>
 <p class="font-bold text-ivory-text text-base mt-1 tracking-wide" data-teks="tnc_24">BRI 219201000444566</p>
-<p class="text-xs font-bold text-lux-gold mt-0.5" data-teks="tnc_25">a.n. LIA WASITA</p>
+<p class="text-xs font-bold text-lux-goldTua mt-0.5" data-teks="tnc_25">a.n. LIA WASITA</p>
 </div>
 </div>
 <p class="text-[11px] text-ivory-muted mt-6 leading-normal" data-teks="tnc_26">
@@ -454,7 +516,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 <section class="py-16 sm:py-20 bg-white border-t border-ivory-border" id="testimoni">
 <div class="max-w-3xl mx-auto px-4 sm:px-6">
 <div class="text-center mb-10">
-<span class="text-xs font-bold tracking-[0.25em] uppercase text-lux-gold" data-teks="testimoni_1">Client Experience</span>
+<span class="text-xs font-bold tracking-[0.25em] uppercase text-lux-goldTua" data-teks="testimoni_1">Client Experience</span>
 <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ivory-text mt-2" data-teks="testimoni_2">Bagikan Pengalaman Anda</h2>
 <p class="text-ivory-muted text-sm mt-2" data-teks="testimoni_3">Pernah menggunakan jasa rias atau mengikuti kelas bersama Lia Wasita Make Up? Tulis ulasan Anda di bawah ini.</p>
 </div>
@@ -523,6 +585,10 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
       © 2026 Lia Wasita Make Up. All rights reserved.
     </div>
 </footer>
+<!-- TOMBOL BOOKING MENEMPEL DI BAWAH LAYAR HP -->
+<div class="md:hidden" id="bookingBawah">
+<button class="tombol-emas" onclick="openLeadModal('Cek Jadwal &amp; Booking Makeup')" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.6c-.3 2.9 3.2 6.6 6.3 6.4l.8-1.7-2-1.1-1 .9c-1-.4-1.9-1.3-2.3-2.3l.9-1-1-2z"/></svg><span data-teks="utama_5">Cek Jadwal &amp; Booking via WA</span></button>
+</div>
 <!-- POP-UP MODAL CAPTURE LEADS KE GOOGLE SHEETS + REDIRECT WHATSAPP -->
 <div class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/75 backdrop-blur-sm p-4" id="leadModal">
 <div class="m-auto bg-lux-card border border-lux-gold/50 rounded-3xl max-w-md w-full p-6 sm:p-8 text-lux-text shadow-2xl relative">
@@ -672,7 +738,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
       .then(list => list.forEach(t => {
         const card = document.createElement('div');
         card.className = 'bg-ivory-bg border border-ivory-border rounded-2xl p-5';
-        [[t.rating, 'text-xs font-semibold text-lux-gold'],
+        [[t.rating, 'text-xs font-semibold text-lux-goldTua'],
          [t.ulasan, 'text-sm text-ivory-text mt-2'],
          [t.nama + ' • ' + t.layanan, 'text-xs text-ivory-muted mt-3']].forEach(([teks, kelas]) => {
           const p = document.createElement('p');
@@ -713,16 +779,20 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
           if (!grup.has(kunci)) grup.set(kunci, []);
           grup.get(kunci).push(f);
         });
-        document.getElementById('gridPorto').replaceChildren(...[...grup.values()].map(fotos => {
+        document.getElementById('gridPorto').replaceChildren(...[...grup.values()].map((semua, urutanKartu) => {
+          // Foto yang sama dalam satu kartu cukup tampil sekali
+          const fotos = semua.filter((f, k) => semua.findIndex(g => g.foto === f.foto) === k);
           const card = el('div', 'min-w-0 self-start rounded-2xl overflow-hidden bg-ivory-bg border border-ivory-border shadow-sm');
           // Slider: foto terakhir disalin ke depan dan foto pertama ke belakang supaya putarannya nyambung
           const n = fotos.length;
           const bingkai = el('div', 'overflow-hidden');
           const rel = el('div', 'flex');
-          rel.style.touchAction = 'pan-y';
+          // Sentuhan dibaca di bingkai yang diam. Kalau dipasang di rel (yang digeser transform) atau di fotonya,
+          // Safari iPhone bisa tidak menangkap sentuhannya.
+          bingkai.style.cssText = 'touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent';
           const urutan = n > 1 ? [fotos[n - 1], ...fotos, fotos[0]] : fotos;
           urutan.forEach(f => {
-            const img = el('img', 'w-full shrink-0 aspect-[3/4] object-cover select-none');
+            const img = el('img', 'w-full shrink-0 aspect-[3/4] object-cover select-none pointer-events-none');
             img.onerror = () => { img.onerror = null; img.src = f.foto; };
             img.src = alamatFoto(f.foto, 900);
             img.alt = f.judul;
@@ -731,36 +801,103 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
           });
           bingkai.append(rel);
           let kontrol = null;
+          let i = n > 1 ? 1 : 0, sibuk = false, zoom = null, timerZoom, timerGeser;
+          const lewat = 'cubic-bezier(.22,.61,.36,1)';
+          const taruh = (halus, dx = 0) => {
+            rel.style.transition = halus ? 'transform .7s ' + lewat : 'none';
+            rel.style.transform = 'translateX(calc(' + (-i * 100) + '% + ' + dx + 'px))';
+          };
+          // Ketuk foto: membesar halus di titik yang diketuk. Ketuk lagi, atau diamkan 5 detik: kembali.
+          const SKALA = 2;
+          const zoomKe = (x, y, halus) => {
+            const batas = (v, uk) => Math.max(uk * (1 - SKALA), Math.min(0, v));
+            zoom.x = batas(x, bingkai.clientWidth);
+            zoom.y = batas(y, bingkai.clientHeight);
+            zoom.img.style.transition = halus ? 'transform .55s ' + lewat : 'none';
+            zoom.img.style.transform = 'translate(' + zoom.x + 'px,' + zoom.y + 'px) scale(' + SKALA + ')';
+          };
+          const zoomKeluar = () => {
+            clearTimeout(timerZoom);
+            if (!zoom) return;
+            zoom.img.style.transition = 'transform .55s ' + lewat;
+            zoom.img.style.transform = 'none';
+            zoom = null;
+            bingkai.style.touchAction = 'pan-y';
+            bingkai.style.cursor = 'zoom-in';
+            jadwal();
+          };
+          const zoomMasuk = e => {
+            const k = bingkai.getBoundingClientRect();
+            zoom = { img: rel.children[i], x: 0, y: 0 };
+            zoom.img.style.transformOrigin = '0 0';
+            bingkai.style.touchAction = 'none';
+            bingkai.style.cursor = 'zoom-out';
+            zoomKe((e.clientX - k.left) * (1 - SKALA), (e.clientY - k.top) * (1 - SKALA), true);
+            timerZoom = setTimeout(zoomKeluar, 5000);
+          };
+          // Geser otomatis, hanya saat kartunya terlihat dan tidak sedang disentuh atau di-zoom
+          let tampak = false, disentuh = false;
+          const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const jadwal = (jeda = 4000) => {
+            clearTimeout(timerGeser);
+            if (n < 2 || tenang || !tampak || disentuh || zoom) return;
+            timerGeser = setTimeout(() => document.hidden ? jadwal() : geser(1), jeda);
+          };
+          let hitung;
+          const geser = arah => {
+            if (sibuk) return;
+            zoomKeluar();
+            sibuk = true;
+            i += arah;
+            taruh(true);
+            hitung.textContent = ((i - 1 + n) % n + 1) + ' / ' + n;
+            setTimeout(() => {
+              if (i === 0) i = n;
+              if (i === n + 1) i = 1;
+              taruh(false); // lompat ke foto asli tanpa kelihatan
+              sibuk = false;
+              jadwal();
+            }, 720);
+          };
+          // Jari: seret untuk pindah foto (atau menggeser foto yang sedang di-zoom), ketuk untuk zoom
+          let awal = null;
+          bingkai.addEventListener('touchstart', () => {}, { passive: true }); // Safari iPhone: pastikan area ini didaftarkan sebagai area sentuh
+          bingkai.style.cursor = 'zoom-in';
+          bingkai.addEventListener('pointerdown', e => {
+            if (sibuk || awal || e.button) return;
+            awal = { id: e.pointerId, x: e.clientX, y: e.clientY, zx: zoom && zoom.x, zy: zoom && zoom.y };
+            disentuh = true;
+            clearTimeout(timerGeser);
+            clearTimeout(timerZoom);
+            bingkai.setPointerCapture(e.pointerId);
+          });
+          bingkai.addEventListener('pointermove', e => {
+            if (!awal || e.pointerId !== awal.id) return;
+            const dx = e.clientX - awal.x, dy = e.clientY - awal.y;
+            if (Math.hypot(dx, dy) > 8) awal.seret = true;
+            if (!awal.seret) return;
+            if (zoom) zoomKe(awal.zx + dx, awal.zy + dy, false);
+            else if (n > 1) taruh(false, dx);
+          });
+          const lepas = (e, batal) => {
+            if (!awal || e.pointerId !== awal.id) return;
+            const dx = e.clientX - awal.x, { seret } = awal;
+            awal = null;
+            disentuh = false;
+            if (zoom) {
+              if (seret || batal) timerZoom = setTimeout(zoomKeluar, 5000);
+              else zoomKeluar();
+            } else if (!seret && !batal) zoomMasuk(e);
+            else if (n > 1) {
+              if (!batal && Math.abs(dx) > 40) geser(dx < 0 ? 1 : -1);
+              else { taruh(true); jadwal(); }
+            }
+          };
+          bingkai.addEventListener('pointerup', e => lepas(e, false));
+          bingkai.addEventListener('pointercancel', e => lepas(e, true));
           if (n > 1) {
-            let i = 1, sibuk = false;
-            const hitung = el('span', 'text-xs text-ivory-muted w-12 text-center', '1 / ' + n);
-            const taruh = halus => {
-              rel.style.transition = halus ? 'transform .7s cubic-bezier(.22,.61,.36,1)' : 'none';
-              rel.style.transform = 'translateX(' + (-i * 100) + '%)';
-            };
-            const geser = arah => {
-              if (sibuk) return;
-              sibuk = true;
-              i += arah;
-              taruh(true);
-              hitung.textContent = ((i - 1 + n) % n + 1) + ' / ' + n;
-              setTimeout(() => {
-                if (i === 0) i = n;
-                if (i === n + 1) i = 1;
-                taruh(false); // lompat ke foto asli tanpa kelihatan
-                sibuk = false;
-              }, 720);
-            };
             taruh(false);
-            let mulaiX = null;
-            rel.addEventListener('pointerdown', e => { mulaiX = e.clientX; rel.setPointerCapture(e.pointerId); });
-            rel.addEventListener('pointerup', e => {
-              if (mulaiX === null) return;
-              const jarak = e.clientX - mulaiX;
-              mulaiX = null;
-              if (Math.abs(jarak) > 40) geser(jarak < 0 ? 1 : -1);
-            });
-            rel.addEventListener('pointercancel', () => { mulaiX = null; });
+            hitung = el('span', 'text-xs text-ivory-muted w-12 text-center', '1 / ' + n);
             const tombol = (arah, simbol, label) => {
               const t = el('button', 'w-9 h-9 rounded-full border border-ivory-border bg-white text-ivory-text text-xl leading-none cursor-pointer hover:bg-ivory-card transition', simbol);
               t.type = 'button';
@@ -771,6 +908,11 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
             kontrol = el('div', 'flex items-center justify-center gap-4 pt-3');
             kontrol.append(tombol(-1, '‹', 'Foto sebelumnya'), hitung, tombol(1, '›', 'Foto berikutnya'));
           }
+          // Kartu mulai bergantian, tidak serempak. Keluar layar: berhenti dan zoom ditutup.
+          new IntersectionObserver(([k]) => {
+            tampak = k.isIntersecting;
+            if (tampak) jadwal(3000 + urutanKartu * 900); else { clearTimeout(timerGeser); zoomKeluar(); }
+          }, { threshold: .5 }).observe(bingkai);
           const isi = el('div', 'p-5');
           isi.append(el('h3', 'font-serif text-2xl font-bold text-ivory-text', fotos[0].judul),
                      el('p', 'text-xs text-ivory-muted mt-1', fotos[0].deskripsi));
@@ -822,6 +964,22 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
           .forEach(a => a.href = data.link_instagram);
       })
       .catch(err => console.error('Teks:', err));
+  </script>
+<script>
+    // Tombol booking bawah layar HP. Disembunyikan di bagian yang sudah punya tombol sendiri
+    // (pembuka, paket, private class, bagian bawah) dan di form ulasan, supaya tidak ada dua tombol sekaligus.
+    (() => {
+      const bar = document.getElementById('bookingBawah');
+      const terlihat = new Set();
+      const catat = daftar => {
+        daftar.forEach(d => d.isIntersecting ? terlihat.add(d.target) : terlihat.delete(d.target));
+        bar.classList.toggle('tampil', !terlihat.size);
+      };
+      new IntersectionObserver(catat).observe(document.querySelector('#heroHp [data-teks="utama_5"]'));
+      // Bagian lain dihitung saat melewati posisi tombol, yaitu dekat tepi bawah layar
+      const bawah = new IntersectionObserver(catat, { rootMargin: '-90% 0px -9% 0px' });
+      document.querySelectorAll('#pricelist, #private-class, #testimoni, footer').forEach(b => bawah.observe(b));
+    })();
   </script>
 <!-- EFEK TRANSISI OVERLAY ELEGAN SAAT KLIK MENU -->
 <div id="pageFadeCurtain" class="fixed inset-0 z-[70] bg-lux-bg pointer-events-none opacity-0 transition-opacity duration-300 ease-in-out"></div>
