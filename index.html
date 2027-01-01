@@ -692,6 +692,13 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
     const labelPaket = document.getElementById('labelPaket');
     const labelAwal = labelPaket.firstElementChild;
     const pilihKurang = document.getElementById('pilihKurang');
+    // Asal tombol, ditulis di belakang nama paket di Leads dan WhatsApp supaya admin tahu klien datang dari mana.
+    // Jangan pakai kata "cek jadwal" atau "konsultasi": aplikasi akan menganggap klien belum memilih paket.
+    const ASAL_TOMBOL = {
+      'Cek Jadwal & Booking Makeup': ' (Dari Jadwal)',
+      'Konsultasi Umum & Cek Jadwal': ' (Tanya Admin)',
+      'Konsultasi Jadwal Makeup': ' (Tanya Admin)'
+    };
     const lipatPaket = buka => {
       bukaPaket.setAttribute('aria-expanded', buka);
       document.getElementById('isiPaket').classList.toggle('terbuka', buka);
@@ -699,7 +706,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
     bukaPaket.addEventListener('click', () => lipatPaket(bukaPaket.getAttribute('aria-expanded') !== 'true'));
     // Layanan dipilih: tampil di baris pilihan, lalu daftarnya menutup sendiri
     pilihPaket.addEventListener('change', e => {
-      leadPaketInput.value = e.target.value;
+      leadPaketInput.value = e.target.value + (ASAL_TOMBOL[displayPaketInput.value] || '');
       pilihKurang.classList.add('hidden');
       const baris = e.target.nextElementSibling;
       labelPaket.replaceChildren(baris.querySelector('b').cloneNode(true), baris.querySelector('.harga').cloneNode(true));
