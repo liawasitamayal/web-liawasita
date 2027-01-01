@@ -528,7 +528,17 @@ async function gambarUlasan() {
         t.disabled = false;
       };
       tulis();
-      d.append(status, el('h3', r[kol('Nama')]), el('small', 'Dikirim ' + r[kol('Waktu')], { className: 'blok' }), el('small', `${r[kol('Layanan')]} · ${r[kol('Rating')]} · tampilkan nama: ${r[kol('Tampilkan Nama')]}`), el('p', r[kol('Ulasan')]), t);
+      const hapus = el('button', 'Hapus');
+      hapus.onclick = async () => {
+        if (!confirm(`Hapus ulasan dari ${r[kol('Nama')]} untuk selamanya?`)) return;
+        hapus.disabled = true;
+        try {
+          const j = await api('ulasan', { baris: nomor, waktu: r[0], hapus: true });
+          if (!j.dihapus) throw new Error('Belum terhapus. Kode Apps Script perlu diperbarui (Terapkan versi baru).');
+          pesan('Ulasan dihapus.'); gambar(); // nomor baris bergeser, ambil ulang daftarnya
+        } catch (err) { pesan(err.message); hapus.disabled = false; }
+      };
+      d.append(status, el('h3', r[kol('Nama')]), el('small', 'Dikirim ' + r[kol('Waktu')], { className: 'blok' }), el('small', `${r[kol('Layanan')]} · ${r[kol('Rating')]} · tampilkan nama: ${r[kol('Tampilkan Nama')]}`), el('p', r[kol('Ulasan')]), t, hapus);
       wadah.append(d);
     });
   } catch (err) { wadah.textContent = err.message; }

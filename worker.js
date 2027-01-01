@@ -243,7 +243,7 @@ export default {
       if (rute === 'POST /api/galeri') return await simpanGaleri(env, badan);
       if (rute === 'POST /api/ulasan') {
         if (!Number.isInteger(badan.baris) || badan.baris < 2 || !teksSah(badan.waktu, 50)) return json({ pesan: 'Isian tidak dikenal.' }, 400);
-        return await sheet(env, { jenis: 'ulasan_set', baris: badan.baris, waktu: badan.waktu, tayang: badan.tayang ? '1' : '0' });
+        return await sheet(env, { jenis: 'ulasan_set', baris: badan.baris, waktu: badan.waktu, tayang: badan.hapus ? 'hapus' : badan.tayang ? '1' : '0' });
       }
       if (rute === 'POST /api/logout') {
         await env.DB.prepare('DELETE FROM sesi').run(); // keluar dari semua perangkat
