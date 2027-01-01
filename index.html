@@ -611,16 +611,16 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 <!-- Daftar paket: hanya muncul dari tombol umum (chat admin, cek jadwal). Harganya ikut Sheet lewat kunci yang sama dengan daftar harga.
      value = nama paket yang dikirim ke Leads dan WhatsApp, harus sama dengan nama di tombol paket (dibaca aplikasi). -->
 <fieldset class="hidden" id="pilihPaket">
-<legend class="block text-xs font-semibold text-lux-goldLight mb-1.5" data-teks="popup_10">Pilih Paket / Layanan</legend>
+<legend class="block text-xs font-semibold text-lux-goldLight mb-1.5" data-teks="popup_10">Pilih Paket / Layanan *</legend>
 <div class="pilihan">
-<label><input name="pilih_paket" type="radio" value="Wedding - Makeup Only"/><span class="baris"><span><b>Wedding <span data-teks="pricelist_5">Makeup Only</span></b></span><span class="harga"><span data-teks="pricelist_7">Rp 5.000.000</span></span></span></label>
-<label><input name="pilih_paket" type="radio" value="Wedding - Makeup &amp; Attire"/><span class="baris"><span><b>Wedding <span data-teks="pricelist_18">Makeup &amp; Attire</span></b></span><span class="harga"><span data-teks="pricelist_20">Rp 10.000.000</span></span></span></label>
-<label><input name="pilih_paket" type="radio" value="Prewedding Indoor"/><span class="baris"><span><b><span data-teks="nonwedding_7">Prewedding Indoor</span></b></span><span class="harga"><span data-teks="nonwedding_9">Rp 2.500.000</span></span></span></label>
-<label><input name="pilih_paket" type="radio" value="Engagement / Aqiqah / Khitan"/><span class="baris"><span><b><span data-teks="nonwedding_16">Engagement</span></b><small><span data-teks="nonwedding_17">Juga untuk Aqiqah &amp; Khitan</span></small></span><span class="harga"><span data-teks="nonwedding_18">Rp 1.000.000</span></span></span></label>
-<label><input name="pilih_paket" type="radio" value="Graduation / Bridesmaid / Party"/><span class="baris"><span><b><span data-teks="nonwedding_22">Graduation &amp; Party</span></b><small><span data-teks="nonwedding_23">Juga untuk Bridesmaid</span></small></span><span class="harga"><span data-teks="nonwedding_24">Reguler Rp 350.000</span><span data-teks="nonwedding_25">Premium Rp 500.000</span></span></span></label>
-<label><input name="pilih_paket" type="radio" value="Private Class For Professional"/><span class="baris"><span><b>Private Class</b><small>Kelas makeup</small></span><span class="harga"><span data-teks="private-class_5">Rp 4.000.000</span></span></span></label>
-<label><input id="pilihBelum" name="pilih_paket" type="radio" value=""/><span class="baris"><b data-teks="popup_11">Belum tahu, mau tanya dulu</b></span></label>
+<label><input name="pilih_paket" required="" type="radio" value="Wedding - Makeup Only"/><span class="baris"><span><b>Wedding <span data-teks="pricelist_5">Makeup Only</span></b></span><span class="harga"><span data-teks="pricelist_7">Rp 5.000.000</span></span></span></label>
+<label><input name="pilih_paket" required="" type="radio" value="Wedding - Makeup &amp; Attire"/><span class="baris"><span><b>Wedding <span data-teks="pricelist_18">Makeup &amp; Attire</span></b></span><span class="harga"><span data-teks="pricelist_20">Rp 10.000.000</span></span></span></label>
+<label><input name="pilih_paket" required="" type="radio" value="Prewedding Indoor"/><span class="baris"><span><b><span data-teks="nonwedding_7">Prewedding Indoor</span></b></span><span class="harga"><span data-teks="nonwedding_9">Rp 2.500.000</span></span></span></label>
+<label><input name="pilih_paket" required="" type="radio" value="Engagement / Aqiqah / Khitan"/><span class="baris"><span><b><span data-teks="nonwedding_16">Engagement</span></b><small><span data-teks="nonwedding_17">Juga untuk Aqiqah &amp; Khitan</span></small></span><span class="harga"><span data-teks="nonwedding_18">Rp 1.000.000</span></span></span></label>
+<label><input name="pilih_paket" required="" type="radio" value="Graduation / Bridesmaid / Party"/><span class="baris"><span><b><span data-teks="nonwedding_22">Graduation &amp; Party</span></b><small><span data-teks="nonwedding_23">Juga untuk Bridesmaid</span></small></span><span class="harga"><span data-teks="nonwedding_24">Reguler Rp 350.000</span><span data-teks="nonwedding_25">Premium Rp 500.000</span></span></span></label>
+<label><input name="pilih_paket" required="" type="radio" value="Private Class For Professional"/><span class="baris"><span><b>Private Class</b><small>Kelas makeup</small></span><span class="harga"><span data-teks="private-class_5">Rp 4.000.000</span></span></span></label>
 </div>
+<p class="hidden text-xs font-semibold mt-2" id="pilihKurang" role="alert" style="color:#FFB4A8">Pilih salah satu paket dulu ya.</p>
 <p class="text-[11px] text-lux-muted mt-2" data-teks="pricelist_3">Harga paket khusus wilayah Kotabumi. Acara luar kota dikenakan biaya transport sesuai jarak.</p>
 </fieldset>
 <div id="paketTerpilih">
@@ -677,7 +677,9 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
     const leadPaketInput = document.getElementById('leadPaket');
     const displayPaketInput = document.getElementById('displayPaket');
     const pilihPaket = document.getElementById('pilihPaket');
-    pilihPaket.addEventListener('change', e => { leadPaketInput.value = e.target.value; });
+    const pilihKurang = document.getElementById('pilihKurang');
+    pilihPaket.addEventListener('change', e => { leadPaketInput.value = e.target.value; pilihKurang.classList.add('hidden'); });
+    pilihPaket.addEventListener('invalid', () => pilihKurang.classList.remove('hidden'), true); // belum pilih paket saat dikirim
 
     function openLeadModal(paketName) {
       leadPaketInput.value = paketName;
@@ -686,9 +688,9 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
       const sudahPilih = [...pilihPaket.querySelectorAll('input')].some(r => r.value === paketName);
       pilihPaket.classList.toggle('hidden', sudahPilih);
       document.getElementById('paketTerpilih').classList.toggle('hidden', !sudahPilih);
-      const belum = document.getElementById('pilihBelum');
-      belum.value = sudahPilih ? '' : paketName; // belum pilih paket: nama tombolnya yang dikirim, seperti biasa
-      belum.checked = true;
+      pilihPaket.disabled = sudahPilih; // daftar yang tersembunyi tidak boleh ikut mewajibkan pilihan
+      pilihPaket.querySelectorAll('input').forEach(r => { r.checked = false; });
+      pilihKurang.classList.add('hidden');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       modal.scrollTop = 0;
