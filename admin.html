@@ -6,6 +6,9 @@ button{border:1px solid #8F6B2E;background:#fff;color:#8F6B2E;border-radius:20px
 nav{display:flex;flex-wrap:wrap;gap:6px}label{display:block;background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}
 input,textarea{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid #ddd;border-radius:8px;font:16px system-ui}
 small,.cat{color:#8F6B2E}footer{position:fixed;bottom:0;left:0;right:0;padding:10px;background:#faf7f2}footer button{display:block;width:100%;max-width:532px;margin:auto}[hidden]{display:none!important}
+.c{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0}.kartu{border-top:1px solid #eee;padding:12px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.grid div{position:relative}.grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
+.grid button{position:absolute;top:4px;right:4px;padding:2px 9px}#pesan{position:sticky;bottom:70px;background:#faf7f2}
 summary{cursor:pointer;background:#fff;border:1px solid #8F6B2E;border-radius:12px;padding:14px;margin:8px 0;font-weight:600}details label{margin-left:8px}
 </style></head><body><main>
 <h1>Admin</h1>
@@ -15,7 +18,9 @@ summary{cursor:pointer;background:#fff;border:1px solid #8F6B2E;border-radius:12
 </main><footer id="kaki" hidden><button class="utama" id="simpan">Simpan</button></footer>
 <script>
 const $ = id => document.getElementById(id);
-const TAB = ['Teks', 'Harga', 'WA', 'FAQ', 'Lainnya'];
+const TAB = ['Teks', 'Harga', 'WA', 'FAQ', 'Foto', 'Lainnya'];
+let galeri = { slideshow: [], portofolio: [] };
+const ubahGaleri = new Set();
 const CATATAN = {
   Harga: 'Ubah juga harga di aplikasi. Aplikasi tidak ikut berubah.',
   WA: 'Ubah juga nomor di aplikasi. Aplikasi tidak ikut berubah.',
@@ -50,9 +55,29 @@ async function muat() {
   nilai = { ...bawaan, nomor_wa: wa, foto_tentang_transparan: '', link_instagram: '' };
   for (const sumber of [sheet || {}, db]) for (const [k, v] of Object.entries(sumber)) if (k in nilai && String(v).trim()) nilai[k] = String(v);
   awal = { ...nilai };
+  // Foto: dari database. Kalau belum pernah disimpan, diambil dari Sheet.
+  const dbFoto = await api('galeri-admin');
+  const dariSheet = jenis => sheetUrl ? fetch(sheetUrl + '?jenis=' + jenis).then(r => r.json()).catch(() => null) : [];
+  const slide = dbFoto.slideshow || await dariSheet('slideshow');
+  let porto = dbFoto.portofolio;
+  if (!porto) {
+    const baris = await dariSheet('portofolio');
+    if (baris) {
+      const grup = new Map();
+      baris.filter(f => f.foto).forEach(f => {
+        const k = String(f.judul).trim().toLowerCase();
+        if (!grup.has(k)) grup.set(k, { judul: String(f.judul), deskripsi: String(f.deskripsi || ''), foto: [] });
+        grup.get(k).foto.push(f.foto);
+      });
+      porto = [...grup.values()];
+    }
+  }
+  // null = Sheet tidak terbaca. Jangan bisa disimpan, supaya foto lama tidak tertimpa daftar kosong.
+  galeri = { slideshow: slide && slide.filter(u => String(u).startsWith('https://') || String(u).startsWith('/foto/')), portofolio: porto };
   kelompok = Object.fromEntries(TAB.map(t => [t, []]));
   for (const k of Object.keys(nilai)) {
-    const t = k === 'nomor_wa' ? 'WA' : /^(foto_|link_)/.test(k) ? 'Lainnya' : k.startsWith('faq_') ? 'FAQ' : namaHarga[k] || /^Rp/i.test(bawaan[k]) ? 'Harga' : 'Teks';
+    if (k === 'foto_tentang_transparan') continue; // diatur di tab Foto
+    const t = k === 'nomor_wa' ? 'WA' : /^link_/.test(k) ? 'Lainnya' : k.startsWith('faq_') ? 'FAQ' : namaHarga[k] || /^Rp/i.test(bawaan[k]) ? 'Harga' : 'Teks';
     kelompok[t].push(k);
   }
   if (!sheet) pesan('Sheet tidak terbaca, sebagian isian mungkin bukan yang tampil di web.');
@@ -93,12 +118,114 @@ function gambar() {
     kotak[b].append(l);
   });
   $('riwayat').replaceChildren();
+  if (tab === 'Foto') gambarFoto();
   if (tab === 'WA') api('riwayat').then(d => d.forEach(r => {
     const p = document.createElement('small');
     p.style.display = 'block';
     p.textContent = `${r.waktu} UTC: ${r.lama || '(bawaan)'} → ${r.baru || '(bawaan)'}`;
     $('riwayat').append(p);
   })).catch(() => {});
+}
+
+// ---- Foto ----
+const el = (tag, isi = '', atr = {}) => Object.assign(document.createElement(tag), { textContent: isi, ...atr });
+
+// Foto dikecilkan di HP/laptop sebelum diunggah. Foto Tentang harus tetap tembus pandang.
+async function kecilkan(file, tembus) {
+  const gbr = await createImageBitmap(file).catch(() => { throw new Error('Format foto tidak didukung. Pakai JPG atau PNG.'); });
+  for (let sisi = tembus ? 1200 : 1600; sisi >= 400; sisi = Math.round(sisi * .75)) {
+    const s = Math.min(1, sisi / Math.max(gbr.width, gbr.height));
+    const c = el('canvas');
+    c.width = Math.round(gbr.width * s); c.height = Math.round(gbr.height * s);
+    c.getContext('2d').drawImage(gbr, 0, 0, c.width, c.height);
+    const blob = await new Promise(ok => c.toBlob(ok, tembus ? 'image/webp' : 'image/jpeg', .82));
+    if (blob.size <= 1800000) return blob; // Safari lama memberi PNG kalau tidak bisa WebP
+  }
+  throw new Error('Foto terlalu besar.');
+}
+
+function tombolUnggah(label, banyak, tembus, selesai) {
+  const l = el('label', label), i = el('input', '', { type: 'file', accept: 'image/*', multiple: banyak });
+  i.onchange = async () => {
+    const urls = [];
+    try {
+      for (const [n, file] of [...i.files].entries()) {
+        pesan(`Mengunggah ${n + 1} dari ${i.files.length}...`);
+        const blob = await kecilkan(file, tembus);
+        const r = await fetch('/api/foto', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.pesan || 'Gagal mengunggah.');
+        urls.push(d.url);
+      }
+      pesan('Terunggah. Pencet Simpan supaya tayang.');
+    } catch (err) { pesan(err.message); }
+    if (urls.length) { selesai(urls); gambar(); }
+  };
+  l.append(i);
+  return l;
+}
+
+const alamat = u => u.replace(/^https:\/\/github\.com\/[^/]+\/[^/]+\/(?:blob|raw)\/main\//, '/').replace('/image/upload/', '/image/upload/f_auto,q_auto,w_300/');
+
+function deretFoto(daftar, nama) {
+  const g = el('div', '', { className: 'grid' });
+  daftar.forEach((u, n) => {
+    const kotak = el('div');
+    const x = el('button', '✕', { ariaLabel: 'Hapus foto' });
+    x.onclick = () => { daftar.splice(n, 1); ubahGaleri.add(nama); gambar(); };
+    kotak.append(el('img', '', { src: alamat(u), loading: 'lazy' }), x);
+    g.append(kotak);
+  });
+  return g;
+}
+
+function gambarFoto() {
+  const bagian = (judul, ket) => {
+    const d = el('section', '', { className: 'c' });
+    d.append(el('h3', judul), el('small', ket));
+    $('isi').append(d);
+    return d;
+  };
+  const tentang = bagian('Foto Tentang', 'Satu foto di bagian Tentang. Pakai PNG tanpa latar.');
+  if (nilai.foto_tentang_transparan) tentang.append(deretFotoTentang());
+  tentang.append(tombolUnggah('Ganti foto', false, true, ([u]) => aturTentang(u)));
+
+  const slide = bagian('Slideshow atas', 'Foto besar yang berganti di paling atas web.');
+  if (!galeri.slideshow) slide.append(el('p', 'Foto lama tidak terbaca. Muat ulang halaman.'));
+  else slide.append(deretFoto(galeri.slideshow, 'slideshow'), tombolUnggah('+ Tambah foto', true, false, urls => { galeri.slideshow.push(...urls); ubahGaleri.add('slideshow'); }));
+
+  const porto = bagian('Portofolio', 'Tiap kartu adalah satu kotak di galeri. Kartu tanpa foto tidak tampil di web.');
+  if (!galeri.portofolio) return porto.append(el('p', 'Foto lama tidak terbaca. Muat ulang halaman.'));
+  const berubah = () => ubahGaleri.add('portofolio');
+  galeri.portofolio.forEach((k, n) => {
+    const d = el('div', '', { className: 'kartu' });
+    const judul = el('input', '', { value: k.judul, placeholder: 'Judul kartu' });
+    const ket = el('input', '', { value: k.deskripsi, placeholder: 'Keterangan singkat' });
+    judul.oninput = () => { k.judul = judul.value; berubah(); };
+    ket.oninput = () => { k.deskripsi = ket.value; berubah(); };
+    const sembunyi = el('button', k.sembunyi ? 'Tampilkan' : 'Sembunyikan');
+    sembunyi.onclick = () => { k.sembunyi = !k.sembunyi; berubah(); gambar(); };
+    const hapus = el('button', 'Hapus kartu');
+    hapus.onclick = () => { if (confirm('Hapus kartu ini beserta semua fotonya?')) { galeri.portofolio.splice(n, 1); berubah(); gambar(); } };
+    d.append(judul, ket, el('small', k.sembunyi ? 'Disembunyikan dari web' : ''), deretFoto(k.foto, 'portofolio'),
+      tombolUnggah('+ Tambah foto', true, false, urls => { k.foto.push(...urls); berubah(); }), sembunyi, hapus);
+    porto.append(d);
+  });
+  const baru = el('button', '+ Kartu baru');
+  baru.onclick = () => { galeri.portofolio.push({ judul: '', deskripsi: '', foto: [] }); berubah(); gambar(); };
+  porto.append(baru);
+}
+
+function aturTentang(u) {
+  nilai.foto_tentang_transparan = u;
+  if (u === awal.foto_tentang_transparan) delete ubah.foto_tentang_transparan; else ubah.foto_tentang_transparan = u;
+}
+function deretFotoTentang() {
+  const kotak = el('div', '', { className: 'grid' }), d = el('div'), x = el('button', '✕', { ariaLabel: 'Pakai foto bawaan' });
+  x.onclick = () => { aturTentang(''); gambar(); };
+  d.append(el('img', '', { src: alamat(nilai.foto_tentang_transparan) }), x);
+  kotak.append(d);
+  return kotak;
 }
 
 async function buka() {
@@ -114,12 +241,16 @@ $('login').onsubmit = async e => {
   catch (err) { pesan(err.message); }
 };
 $('simpan').onclick = async () => {
-  if (!Object.keys(ubah).length) return pesan('Belum ada yang diubah.');
+  if (!Object.keys(ubah).length && !ubahGaleri.size) return pesan('Belum ada yang diubah.');
   if (ubah.nomor_wa) {
     const lagi = prompt('Nomor WA booking akan diganti. Ketik ulang nomor barunya:');
     if (lagi === null || lagi.replace(/\D/g, '') !== ubah.nomor_wa.replace(/\D/g, '')) return pesan('Nomor tidak sama, belum disimpan.');
   }
-  try { await api('simpan', { isi: ubah }); ubah = {}; await muat(); gambar(); pesan('Tersimpan.'); }
+  try {
+    if (Object.keys(ubah).length) { await api('simpan', { isi: ubah }); ubah = {}; }
+    for (const nama of ubahGaleri) { await api('galeri', { nama, data: galeri[nama] }); ubahGaleri.delete(nama); }
+    await muat(); gambar(); pesan('Tersimpan.');
+  }
   catch (err) {
     pesan(err.message);
     if (err.status === 401) { $('login').hidden = false; $('panel').hidden = true; $('kaki').hidden = true; }
