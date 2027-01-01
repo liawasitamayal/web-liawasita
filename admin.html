@@ -13,7 +13,12 @@ label button{margin-top:6px;font-size:13px;padding:5px 12px}
 .c{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0}.kartu{border-top:1px solid #eee;padding:12px 0}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.grid div{position:relative}.grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
 .grid button{position:absolute;top:4px;right:4px;padding:2px 9px}.grid .urut{display:flex;gap:4px;margin:4px 0}.grid .urut button{position:static;flex:1}button:disabled{opacity:.35}
-.batang{display:flex;gap:2px;height:120px;align-items:flex-end}.batang i{flex:1;background:#D8B878;border-radius:3px 3px 0 0;min-height:1px}#pesan{position:sticky;bottom:70px;background:#faf7f2}
+.angka{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.angka div{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px}.angka b{display:block;font-size:34px;line-height:1.2;color:#222}.angka small{color:#666}
+.banding{font-size:14px}.batang{display:flex;gap:2px;height:150px;margin-top:12px;border-bottom:1px solid #ccc}
+.batang button{flex:1;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;display:flex;align-items:flex-end}
+.batang i{display:block;width:100%;background:#8F6B2E;border-radius:4px 4px 0 0}.batang button.on{background:#f1e8d6}
+.sumbu{display:flex;justify-content:space-between;font-size:12px;color:#666;margin-top:4px}.ket{font-weight:600;margin:10px 0 0}
+table{width:100%;border-collapse:collapse}td{padding:10px 0;border-bottom:1px solid #eee}td+td{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}#pesan{position:sticky;bottom:70px;background:#faf7f2}
 summary{cursor:pointer;background:#fff;border:1px solid #8F6B2E;border-radius:12px;padding:14px;margin:8px 0;font-weight:600}details label{margin-left:8px}
 </style></head><body><main>
 <h1>Admin</h1>
@@ -530,15 +535,50 @@ async function gambarUlasan() {
 
 // ---- Statistik ----
 async function gambarStatistik() {
-  const wadah = el('section', 'Mengambil data...', { className: 'c' });
+  const wadah = el('div', 'Mengambil data...');
   $('isi').append(wadah);
   try {
-    const hari = await api('statistik');
-    const jumlah = n => hari.slice(-n).reduce((s, h) => s + h.jumlah, 0), puncak = Math.max(1, ...hari.map(h => h.jumlah));
+    const hari = await api('statistik'); // 30 hari, paling lama dulu
+    const total = d => d.reduce((s, h) => s + h.jumlah, 0);
+    const tgl = (h, atr) => new Date(h + 'T12:00:00').toLocaleDateString('id-ID', atr);
+    const pendek = h => tgl(h, { day: 'numeric', month: 'short' });
+    const panjang = h => tgl(h, { weekday: 'long', day: 'numeric', month: 'short' });
+    const ini = total(hari.slice(-7)), lalu = total(hari.slice(-14, -7)), selisih = ini - lalu;
+
+    const kartu = el('div', '', { className: 'angka' });
+    for (const [judul, n] of [['Hari ini', hari[29].jumlah], ['Kemarin', hari[28].jumlah], ['7 hari terakhir', ini], ['30 hari terakhir', total(hari)]]) {
+      const k = el('div'); k.append(el('small', judul), el('b', n.toLocaleString('id-ID'))); kartu.append(k);
+    }
+    // Perbandingan hanya ditulis kalau minggu sebelumnya memang ada datanya
+    const banding = el('p', !lalu ? 'Perbandingan antar minggu muncul setelah data lebih dari 7 hari.'
+      : selisih === 0 ? 'Sama dengan 7 hari sebelumnya.'
+      : `${selisih > 0 ? '▲ Naik' : '▼ Turun'} ${Math.abs(selisih)} kunjungan dari 7 hari sebelumnya (${lalu}).`, { className: 'banding' });
+
+    const grafik = el('section', '', { className: 'c' });
+    const puncak = Math.max(...hari.map(h => h.jumlah));
+    const ket = el('p', 'Sentuh batang untuk lihat angkanya.', { className: 'ket' });
     const batang = el('div', '', { className: 'batang' });
-    batang.append(...hari.map(h => el('i', '', { title: h.hari + ': ' + h.jumlah, style: `height:${h.jumlah / puncak * 100}%` })));
-    wadah.replaceChildren(el('h3', 'Kunjungan 30 hari'), el('p', `Hari ini ${jumlah(1)} · 7 hari ${jumlah(7)} · 30 hari ${jumlah(30)}`), batang,
-      el('small', `${hari[0].hari} sampai ${hari[29].hari}. Perkiraan: dihitung sekali per buka browser, termasuk kunjungan lu sendiri.`));
+    hari.forEach(h => {
+      const t = el('button', '', { type: 'button', ariaLabel: `${panjang(h.hari)}: ${h.jumlah} kunjungan` });
+      t.append(el('i', '', { style: `height:${h.jumlah / Math.max(1, puncak) * 100}%` }));
+      const pilih = () => { batang.querySelector('.on')?.classList.remove('on'); t.classList.add('on'); ket.textContent = `${panjang(h.hari)}: ${h.jumlah} kunjungan`; };
+      t.onclick = t.onmouseenter = t.onfocus = pilih;
+      batang.append(t);
+    });
+    const sumbu = el('div', '', { className: 'sumbu' });
+    sumbu.append(el('span', pendek(hari[0].hari)), el('span', pendek(hari[15].hari)), el('span', 'Hari ini'));
+    grafik.append(el('h3', 'Kunjungan 30 hari'), el('small', puncak ? `Paling ramai: ${panjang(hari.find(h => h.jumlah === puncak).hari)} (${puncak})` : 'Belum ada kunjungan tercatat.'), batang, sumbu, ket);
+
+    const rinci = el('section', '', { className: 'c' }), tabel = el('table');
+    hari.slice(-7).reverse().forEach((h, i) => {
+      const tr = el('tr');
+      tr.append(el('td', i === 0 ? 'Hari ini' : i === 1 ? 'Kemarin' : panjang(h.hari)), el('td', h.jumlah.toLocaleString('id-ID')));
+      tabel.append(tr);
+    });
+    rinci.append(el('h3', '7 hari terakhir'), tabel);
+
+    wadah.textContent = '';
+    wadah.append(kartu, banding, grafik, rinci, el('small', 'Perkiraan: dihitung sekali tiap pengunjung buka web di satu tab, termasuk lu sendiri kalau buka web. Preview admin tidak dihitung.'));
   } catch (err) { wadah.textContent = err.message; }
 }
 
