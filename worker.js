@@ -2,6 +2,8 @@
 // Rahasia ADMIN_PASSWORD (minimal 12 karakter) disetel di dashboard Cloudflare, bukan di repo.
 const KUNCI = /^([a-z-]+_\d{1,3}|nomor_wa|foto_tentang_transparan|link_instagram)$/;
 const UMUR = 60 * 60 * 12; // detik
+const FOTO = /^(https:\/\/[^\s"'<>]{1,500}|\/foto\/[a-f0-9]{32})$/;
+const MAKS_FOTO = 1_900_000; // batas satu baris D1 sekitar 2 MB
 let siap = false;
 
 const json = (data, status = 200, header = {}) => new Response(JSON.stringify(data), {
@@ -17,7 +19,9 @@ async function siapkan(db) {
     'CREATE TABLE IF NOT EXISTS isi (kunci TEXT PRIMARY KEY, nilai TEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS riwayat (id INTEGER PRIMARY KEY, kunci TEXT, lama TEXT, baru TEXT, waktu TEXT DEFAULT CURRENT_TIMESTAMP)',
     'CREATE TABLE IF NOT EXISTS sesi (token TEXT PRIMARY KEY, sandi TEXT, habis INTEGER)',
-    'CREATE TABLE IF NOT EXISTS gagal (ip TEXT, waktu INTEGER)'
+    'CREATE TABLE IF NOT EXISTS gagal (ip TEXT, waktu INTEGER)',
+    'CREATE TABLE IF NOT EXISTS foto (id TEXT PRIMARY KEY, tipe TEXT, data BLOB, waktu INTEGER)',
+    'CREATE TABLE IF NOT EXISTS galeri (nama TEXT PRIMARY KEY, data TEXT NOT NULL)'
   ].map(q => db.prepare(q)));
   siap = true;
 }
@@ -58,7 +62,7 @@ function periksa(kunci, nilai) {
     v = v.replace(/\D/g, '').replace(/^(?:0|(?=8))/, '62');
     if (!/^628\d{7,11}$/.test(v)) return [null, 'Nomor WA tidak wajar.'];
   }
-  if (kunci === 'foto_tentang_transparan' && !v.startsWith('https://')) return [null, 'Link foto harus diawali https://'];
+  if (kunci === 'foto_tentang_transparan' && !FOTO.test(v)) return [null, 'Foto Tentang tidak valid.'];
   if (kunci === 'link_instagram' && !/^https:\/\/(www\.)?instagram\.com\//.test(v)) return [null, 'Link Instagram harus diawali https://instagram.com/'];
   return [v];
 }
@@ -79,13 +83,62 @@ async function simpan(env, badan) {
   return json({ ok: true });
 }
 
+async function bacaGaleri(db) {
+  const { results } = await db.prepare('SELECT nama,data FROM galeri').all();
+  return { slideshow: null, portofolio: null, ...Object.fromEntries(results.map(r => [r.nama, JSON.parse(r.data)])) };
+}
+
+const urlSah = daftar => Array.isArray(daftar) && daftar.length <= 100 && daftar.every(u => typeof u === 'string' && FOTO.test(u));
+const teksSah = (t, maks) => typeof t === 'string' && t.length <= maks;
+
+async function simpanGaleri(env, { nama, data }) {
+  const sah = nama === 'slideshow' ? urlSah(data)
+    : nama === 'portofolio' && Array.isArray(data) && data.length <= 30 &&
+      data.every(k => k && teksSah(k.judul, 100) && k.judul.trim() && teksSah(k.deskripsi, 500) && urlSah(k.foto));
+  if (!sah) return json({ pesan: 'Data foto tidak valid. Tiap kartu wajib punya judul.' }, 400);
+  await env.DB.prepare('INSERT INTO galeri VALUES (?1,?2) ON CONFLICT(nama) DO UPDATE SET data=?2').bind(nama, JSON.stringify(data)).run();
+  // Buang foto unggahan yang sudah tidak dipakai. Yang baru (kurang dari sehari) dibiarkan.
+  await env.DB.prepare(`DELETE FROM foto WHERE waktu<?
+    AND NOT EXISTS (SELECT 1 FROM galeri WHERE instr(data, foto.id))
+    AND NOT EXISTS (SELECT 1 FROM isi WHERE instr(nilai, foto.id))`).bind(Date.now() - 86400000).run();
+  return json({ ok: true });
+}
+
+async function unggah(req, env) {
+  const tipe = req.headers.get('Content-Type');
+  if (!['image/jpeg', 'image/webp', 'image/png'].includes(tipe)) return json({ pesan: 'File harus foto.' }, 400);
+  if (Number(req.headers.get('Content-Length')) > MAKS_FOTO) return json({ pesan: 'Foto terlalu besar.' }, 413);
+  const data = await req.arrayBuffer();
+  if (!data.byteLength || data.byteLength > MAKS_FOTO) return json({ pesan: 'Foto terlalu besar.' }, 413);
+  const id = crypto.randomUUID().replaceAll('-', '');
+  await env.DB.prepare('INSERT INTO foto VALUES (?,?,?,?)').bind(id, tipe, data, Date.now()).run();
+  return json({ url: '/foto/' + id });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    const idFoto = /^\/foto\/([a-f0-9]{32})$/.exec(url.pathname)?.[1];
+    if (!idFoto && !url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     try {
       await siapkan(env.DB);
       const rute = req.method + ' ' + url.pathname;
+      if (idFoto) {
+        const f = await env.DB.prepare('SELECT tipe,data FROM foto WHERE id=?').bind(idFoto).first();
+        if (!f) return new Response('Tidak ada', { status: 404 });
+        return new Response(new Uint8Array(f.data), { headers: {
+          'Content-Type': f.tipe, 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' } });
+      }
+      // Versi publik: kartu yang disembunyikan tidak ikut terkirim
+      if (rute === 'GET /api/galeri') {
+        const g = await bacaGaleri(env.DB);
+        if (g.portofolio) g.portofolio = g.portofolio.filter(k => !k.sembunyi);
+        return json(g);
+      }
+      if (rute === 'GET /api/galeri-admin') {
+        if (!await sudahMasuk(req, env)) return json({ pesan: 'Belum masuk.' }, 401);
+        return json(await bacaGaleri(env.DB));
+      }
       if (rute === 'GET /api/teks') {
         const { results } = await env.DB.prepare('SELECT kunci,nilai FROM isi').all();
         return json(Object.fromEntries(results.map(r => [r.kunci, r.nilai])));
@@ -97,11 +150,16 @@ export default {
       }
       if (req.method !== 'POST') return json({ pesan: 'Tidak ada.' }, 404);
       if (req.headers.get('Origin') !== url.origin) return json({ pesan: 'Ditolak.' }, 403);
+      if (rute === 'POST /api/foto') {
+        if (!await sudahMasuk(req, env)) return json({ pesan: 'Belum masuk.' }, 401);
+        return await unggah(req, env);
+      }
       const badan = await req.json().catch(() => null);
       if (!badan) return json({ pesan: 'Isian rusak.' }, 400);
       if (rute === 'POST /api/login') return await masuk(req, env, badan);
       if (!await sudahMasuk(req, env)) return json({ pesan: 'Belum masuk.' }, 401);
       if (rute === 'POST /api/simpan') return await simpan(env, badan);
+      if (rute === 'POST /api/galeri') return await simpanGaleri(env, badan);
       if (rute === 'POST /api/logout') {
         await env.DB.prepare('DELETE FROM sesi').run(); // keluar dari semua perangkat
         return json({ ok: true }, 200, { 'Set-Cookie': kukis('', 0) });

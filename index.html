@@ -839,10 +839,15 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
     document.getElementById('leadTanggal').min = new Date().toLocaleDateString('sv-SE');
   </script>
 <script>
-    fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=portofolio')
-      .then(r => r.json())
+    // Foto dari halaman admin dipakai kalau sudah pernah disimpan di sana, selain itu dari Sheet
+    const fotoSah = u => /^(https:\/\/|\/foto\/)/.test(String(u));
+    window.galeriAdmin = fetch('/api/galeri').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    window.galeriAdmin
+      .then(g => g.portofolio
+        ? g.portofolio.flatMap(k => k.foto.map(foto => ({ judul: k.judul, deskripsi: k.deskripsi, foto })))
+        : fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=portofolio').then(r => r.json()))
       .then(list => {
-        const items = list.filter(f => f.foto && f.foto.startsWith('https://'));
+        const items = list.filter(f => f.foto && fotoSah(f.foto));
         if (!items.length) return; // Sheet kosong: tampilkan foto bawaan
         const el = (tag, kelas, teks) => {
           const n = document.createElement(tag);
@@ -1038,7 +1043,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
         const wa = String(data.nomor_wa || '').replace(/\D/g, '').replace(/^(?:0|(?=8))/, '62');
         if (/^628\d{7,11}$/.test(wa)) window.nomorWa = wa;
         const fotoBaru = data.foto_tentang_transparan;
-        if (fotoBaru && fotoBaru.startsWith('https://')) {
+        if (fotoBaru && /^(https:\/\/|\/foto\/)/.test(fotoBaru)) {
           document.getElementById('fotoTentang').src = fotoBaru.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_700/');
         }
         if (data.link_instagram) document.querySelectorAll('a[href*="instagram.com"]')
@@ -1175,10 +1180,10 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
       const hp = buat(rel, ambil('heroHp'), ambil('heroKiri'), ambil('heroKanan'));
       const pc = buat(bingkai, bingkai, ambil('pcKiri'), ambil('pcKanan'));
       [hp, pc].forEach(s => s.awal('slideshow%207.jpeg'));
-      fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=slideshow')
-        .then(r => r.json())
+      window.galeriAdmin
+        .then(g => g.slideshow || fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=slideshow').then(r => r.json()))
         .then(list => {
-          const urls = list.filter(u => String(u).startsWith('https://'))
+          const urls = list.filter(u => /^(https:\/\/|\/foto\/)/.test(String(u)))
             .map(u => alamatFoto(u, 1200));
           if (urls.length) [hp, pc].forEach(s => s.isi(urls));
         })
