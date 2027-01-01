@@ -1035,7 +1035,9 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
         const data = { ...sheet, ...admin };
         document.querySelectorAll('[data-teks]').forEach(el => {
           const isi = data[el.dataset.teks];
-          if (isi) el.textContent = isi;
+          // "-" artinya poin itu dihilangkan dari daftar
+          if (isi === '-') (el.closest('li') || el).hidden = true;
+          else if (isi) el.textContent = isi;
         });
         // Nomor WA tujuan booking dari Sheet (kunci: nomor_wa). Jangan dihapus.
         // 0853..., 853..., +62 853... semua diubah jadi 62853...; isi yang tidak wajar diabaikan

@@ -1,11 +1,14 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin</title>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Admin</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px system-ui;background:#faf7f2;color:#222}main{max-width:560px;margin:auto;padding:14px 14px 90px}
 button{border:1px solid #8F6B2E;background:#fff;color:#8F6B2E;border-radius:20px;padding:8px 14px;font:inherit}button.on,.utama{background:#8F6B2E;color:#fff}
-nav{display:flex;flex-wrap:wrap;gap:6px}label{display:block;background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}
+nav{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}nav button{flex:0 0 auto}
+button{min-height:44px;touch-action:manipulation}h1{font-size:24px;margin:8px 0 12px}
+.unggah{display:inline-flex;align-items:center;min-height:44px;border:1px solid #8F6B2E;border-radius:22px;padding:0 16px;color:#8F6B2E;font-size:15px;cursor:pointer;margin:8px 6px 8px 0;background:#fff}.unggah input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0}label{display:block;background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}
 input,textarea{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid #ddd;border-radius:8px;font:16px system-ui}
-small,.cat{color:#8F6B2E}footer{position:fixed;bottom:0;left:0;right:0;padding:10px;background:#faf7f2}footer button{display:block;width:100%;max-width:532px;margin:auto}[hidden]{display:none!important}
+small,.cat{color:#8F6B2E}footer{position:fixed;bottom:0;left:0;right:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#faf7f2}footer button{display:block;width:100%;max-width:532px;margin:auto}[hidden]{display:none!important}
+#pratinjau{position:sticky;top:0;z-index:2;background:#faf7f2;padding:6px 0}#web{display:block;width:100%;height:38vh;border:2px solid #8F6B2E;border-radius:12px;background:#fff;margin-top:6px}.blok{display:block}
 label button{margin-top:6px;font-size:13px;padding:5px 12px}
 .c{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0}.kartu{border-top:1px solid #eee;padding:12px 0}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.grid div{position:relative}.grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
@@ -16,19 +19,22 @@ summary{cursor:pointer;background:#fff;border:1px solid #8F6B2E;border-radius:12
 <h1>Admin</h1>
 <p id="memuat">Memuat...</p>
 <form id="login" hidden><label>ID (kosongkan kalau belum pernah bikin)<input id="id" autocomplete="username" autocapitalize="none"></label><label>Password<input type="password" id="sandi" autocomplete="current-password" required></label><button class="utama">Masuk</button></form>
-<div id="panel" hidden><nav id="nav"></nav><p class="cat" id="catatan"></p><div id="isi"></div><div id="riwayat"></div><p><button id="keluar">Keluar (semua perangkat)</button></p></div>
+<div id="panel" hidden><nav id="nav"></nav><p class="cat" id="catatan"></p><div id="pratinjau" hidden><button id="lipat" type="button">👁 Tutup preview</button><iframe id="web" title="Preview web"></iframe></div><div id="isi"></div><p><button id="keluar">Keluar (semua perangkat)</button></p></div>
 <p id="pesan" role="status"></p>
 </main><footer id="kaki" hidden><button class="utama" id="simpan">Simpan</button></footer>
 <script>
 const $ = id => document.getElementById(id);
-const TAB = ['Teks', 'Harga', 'WA', 'FAQ', 'Foto', 'Video', 'Testimoni', 'Leads', 'Statistik', 'Akun', 'Lainnya'];
+const TAB = ['Teks', 'Paket', 'Kontak', 'FAQ', 'Foto', 'Video', 'Testimoni', 'Leads', 'Statistik', 'Akun', 'Lainnya'];
 let galeri = { slideshow: [], portofolio: [], video: [] }, tentangBawaan = '';
 const ubahGaleri = new Set();
 const CATATAN = {
-  Harga: 'Ubah juga harga di aplikasi. Aplikasi tidak ikut berubah.',
-  WA: 'Ubah juga nomor di aplikasi. Aplikasi tidak ikut berubah.',
-  Teks: 'Nama paket dikunci. Kosongkan isian untuk kembali ke nilai cadangan.'
+  Teks: 'Pencet satu isian, bagiannya disorot di preview. Kosongkan isian untuk kembali ke nilai cadangan.',
+  Paket: 'Satu kotak satu paket. Nama paket dikunci. Harga di aplikasi tidak ikut berubah, ubah juga di sana.',
+  Kontak: 'Akun dan nomor yang tampil di web. Nomor di aplikasi tidak ikut berubah.',
+  FAQ: 'Pertanyaan di atas, jawabannya di bawahnya.'
 };
+let paket = [], faq = [], judulIg = [], urutan = [], igAwal = '';
+const PRATINJAU = ['Teks', 'Paket', 'Kontak', 'FAQ'];
 const BAGIAN = { atas: 'Menu atas', utama: 'Pembuka', tentang: 'Tentang', portofolio: 'Portofolio', pricelist: 'Paket wedding', nonwedding: 'Paket non-wedding', 'private-class': 'Private Class', testimoni: 'Testimoni', tnc: 'Syarat & ketentuan', popup: 'Popup booking', video: 'Video', bawah: 'Bagian bawah', faq: 'Tanya Jawab' };
 let namaHarga = {}, nilai = {}, awal = {}, kelompok = {}, kunciMati = new Set(), tab = 'Teks', ubah = {};
 const terbuka = new Set();
@@ -81,13 +87,132 @@ async function muat() {
   galeri = { slideshow: slide && slide.filter(u => String(u).startsWith('https://') || String(u).startsWith('/foto/')), portofolio: porto };
   const video = dbFoto.video || sVideo;
   galeri.video = video && video.map(v => ({ ...v }));
-  kelompok = Object.fromEntries(TAB.map(t => [t, []]));
-  for (const k of Object.keys(nilai)) {
-    if (k === 'foto_tentang_transparan') continue; // diatur di tab Foto
-    const t = k === 'nomor_wa' ? 'WA' : /^link_/.test(k) ? 'Lainnya' : k.startsWith('faq_') ? 'FAQ' : namaHarga[k] || /^Rp/i.test(bawaan[k]) ? 'Harga' : 'Teks';
-    kelompok[t].push(k);
-  }
+  susun(web, bawaan);
   if (!sheet) pesan('Sheet tidak terbaca, sebagian isian mungkin bukan yang tampil di web.');
+}
+
+const kunciDalam = n => [...new Set([...n.querySelectorAll('[data-teks]'), ...(n.matches('[data-teks]') ? [n] : [])].map(e => e.dataset.teks))].filter(k => k in nilai);
+
+function susun(web, bawaan) {
+  const terpakai = new Set(['nomor_wa', 'link_instagram', 'foto_tentang_transparan']);
+  // Paket: naik dari harga sampai ketemu tombol pilih paketnya, itulah kartunya
+  paket = [];
+  for (const [kunciHarga, nama] of Object.entries(namaHarga)) {
+    let n = [...web.querySelectorAll(`[data-teks="${kunciHarga}"]`)].find(e => !e.closest('#pilihPaket'));
+    while (n && !n.querySelector('button[onclick^="openLeadModal("]')) n = n.parentElement;
+    if (!n) continue;
+    const baris = [];
+    for (const k of kunciDalam(n)) {
+      const e = n.querySelector(`[data-teks="${k}"]`), dalamDaftar = e.closest('li');
+      const jenis = dalamDaftar ? 'daftar' : /Rp/.test(bawaan[k]) ? 'Harga' : e.closest('h2,h3') ? 'Judul' : e.closest('button') ? 'Tulisan tombol' : 'Keterangan';
+      const akhir = baris[baris.length - 1];
+      if (jenis === 'daftar' && akhir?.jenis === 'daftar') akhir.kunci.push(k);
+      else baris.push({ jenis, kunci: [k] });
+      terpakai.add(k);
+    }
+    paket.push({ nama, baris });
+  }
+  faq = [...web.querySelectorAll('details')].map(d => ({ tanya: kunciDalam(d.querySelector('summary')), jawab: kunciDalam(d).filter(k => !d.querySelector(`summary [data-teks="${k}"]`)) }))
+    .filter(f => f.tanya.length && f.tanya[0].startsWith('faq_'));
+  // Yang dipakai bersama bagian lain (nominal DP) tetap muncul juga di tab Teks
+  faq.forEach(f => [...f.tanya, ...f.jawab].filter(k => k.startsWith('faq_')).forEach(k => terpakai.add(k)));
+  urutan = [...web.querySelectorAll('[data-teks]')].map(e => e.dataset.teks);
+  judulIg = Object.keys(bawaan).filter(k => /instagram.*@[\w.]+/i.test(bawaan[k]));
+  judulIg.forEach(k => terpakai.add(k));
+  const tautan = nilai.link_instagram || web.querySelector('a[href*="instagram.com/"]')?.getAttribute('href') || '';
+  igAwal = /instagram\.com\/([\w.]+)/.exec(tautan)?.[1] || '';
+  kelompok = Object.fromEntries(TAB.map(t => [t, []]));
+  kelompok.Teks = Object.keys(nilai).filter(k => !terpakai.has(k));
+}
+
+// ---- Preview: halaman web asli di dalam bingkai, diubah langsung sebelum disimpan ----
+function tampilkan(k, sorot) {
+  const doc = $('web').contentDocument, win = $('web').contentWindow;
+  if (!doc?.body) return;
+  const semua = [...doc.querySelectorAll(`[data-teks="${k}"]`)];
+  semua.forEach(e => {
+    const kotak = e.closest('li');
+    if (kotak) kotak.hidden = nilai[k] === '-';
+    if (nilai[k] && nilai[k] !== '-') e.textContent = nilai[k];
+  });
+  if (!sorot) return;
+  doc.querySelectorAll('[data-sorot]').forEach(e => { e.style.outline = ''; delete e.dataset.sorot; });
+  const e = semua.find(x => !x.closest('#pilihPaket')) || semua[0];
+  if (!e) return;
+  if (k.startsWith('popup_')) win.openLeadModal?.(''); else win.closeLeadModal?.();
+  if (k.startsWith('popup_')) doc.getElementById('pilihPaket')?.classList.remove('hidden');
+  for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  e.style.outline = '3px solid #e0218a'; e.dataset.sorot = '1';
+  if (k.startsWith('popup_')) e.scrollIntoView({ block: 'center' });
+  else win.scrollTo({ top: e.getBoundingClientRect().top + win.scrollY - win.innerHeight / 2, behavior: 'instant' });
+}
+function aturNilai(k, v) {
+  nilai[k] = v;
+  if (v === awal[k]) delete ubah[k]; else ubah[k] = v;
+  tampilkan(k, true);
+}
+function segarkan() { Object.keys(ubah).forEach(k => tampilkan(k)); }
+
+function isian(k, label, panjang = (awal[k] || '').length > 50) {
+  const l = el('label'), i = el(panjang ? 'textarea' : 'input', '', panjang ? { rows: 3 } : {});
+  i.value = nilai[k];
+  i.disabled = kunciMati.has(k);
+  i.oninput = () => aturNilai(k, i.value);
+  i.onfocus = () => { segarkan(); tampilkan(k, true); };
+  l.append(el('small', label + (i.disabled ? ' 🔒' : '')), i);
+  return l;
+}
+
+// Isi paket: satu baris satu poin. Poin yang dikurangi disimpan sebagai "-" dan disembunyikan di web.
+function isianDaftar(kunci) {
+  const l = el('label'), i = el('textarea', '', { rows: kunci.length + 1 });
+  i.value = kunci.map(k => nilai[k]).filter(v => v !== '-').join('\n');
+  i.oninput = () => {
+    const baris = i.value.split('\n').map(x => x.trim()).filter(Boolean);
+    if (baris.length > kunci.length) return pesan(`Paket ini maksimal ${kunci.length} poin. Gabungkan dua poin dalam satu baris.`);
+    pesan('');
+    kunci.forEach((k, n) => aturNilai(k, baris[n] || '-'));
+  };
+  i.onfocus = () => { segarkan(); tampilkan(kunci[0], true); };
+  l.append(el('small', `Isi paket (satu baris satu poin, maksimal ${kunci.length})`), i);
+  return l;
+}
+
+const kotakBaru = judul => { const d = el('section', '', { className: 'c' }); d.append(el('h3', judul)); $('isi').append(d); return d; };
+
+function gambarPaket() {
+  paket.forEach(p => {
+    const d = kotakBaru(p.nama);
+    d.append(...p.baris.map(b => b.jenis === 'daftar' ? isianDaftar(b.kunci) : isian(b.kunci[0], b.jenis)));
+  });
+}
+
+function gambarFaq() {
+  faq.forEach((f, n) => {
+    const d = kotakBaru('Pertanyaan ' + (n + 1));
+    d.append(...f.tanya.map(k => isian(k, 'Yang ditanya', false)),
+      ...f.jawab.map((k, i) => isian(k, /^Rp/.test(awal[k]) ? 'Nominal DP (sama dengan di Syarat & ketentuan)' : i ? 'Lanjutan jawaban' : 'Jawaban', !/^Rp/.test(awal[k]))));
+  });
+}
+
+function gambarKontak() {
+  const wa = kotakBaru('WhatsApp');
+  const l = isian('nomor_wa', 'Nomor WhatsApp booking', false);
+  wa.append(l, el('div', '', { id: 'riwayatWa' }));
+  api('riwayat').then(d => d.forEach(r => $('riwayatWa')?.append(el('small', `${r.waktu} UTC: ${r.lama || '(bawaan)'} → ${r.baru || '(bawaan)'}`, { className: 'blok' })))).catch(() => {});
+  const ig = kotakBaru('Instagram'), baris = el('label'), i = el('input', '', { autocapitalize: 'none' });
+  const sekarang = () => /instagram\.com\/([\w.]+)/.exec(nilai.link_instagram)?.[1] || igAwal;
+  i.value = sekarang();
+  i.oninput = () => {
+    const u = i.value.trim().replace(/^.*instagram\.com\//, '').replace(/[@\/\s]|\?.*$/g, '');
+    if (!/^[\w.]{1,30}$/.test(u)) return pesan('Username Instagram tidak wajar.');
+    pesan('');
+    aturNilai('link_instagram', u === igAwal && !awal.link_instagram ? '' : `https://www.instagram.com/${u}/`);
+    judulIg.forEach(k => aturNilai(k, nilai[k].replace(/@[\w.]+/, '@' + u)));
+  };
+  i.onfocus = () => { segarkan(); if (judulIg[0]) tampilkan(judulIg[0], true); };
+  baris.append(el('small', 'Username Instagram (tulisan dan link di web ikut berubah)'), i);
+  ig.append(baris);
 }
 
 function gambar() {
@@ -97,22 +222,15 @@ function gambar() {
     b.onclick = () => { tab = t; gambar(); };
     return b;
   }));
+  const aktif = $('nav').querySelector('.on');
+  $('nav').scrollLeft = aktif.offsetLeft - $('nav').offsetLeft - 60;
   $('catatan').textContent = CATATAN[tab] || '';
   const kotak = {};
   $('isi').replaceChildren();
+  const sebelum = k => urutan[urutan.lastIndexOf(k) - 1]; // tulisan tepat di depannya pada halaman
   kelompok[tab].forEach(k => {
-    const l = document.createElement('label');
-    const panjang = (awal[k] || '').length > 50;
-    const i = document.createElement(panjang ? 'textarea' : 'input');
-    if (panjang) i.rows = 3;
-    i.value = nilai[k];
-    i.disabled = kunciMati.has(k);
-    i.oninput = () => { nilai[k] = i.value; if (i.value === awal[k]) delete ubah[k]; else ubah[k] = i.value; };
-    const judul = k === 'nomor_wa' ? 'Nomor WhatsApp admin' : k === 'foto_tentang_transparan' ? 'Link foto Tentang (kosong = foto bawaan)' : k === 'link_instagram' ? 'Link Instagram (kosong = bawaan)' : namaHarga[k] || (awal[k] || '').slice(0, 40);
-    const s = document.createElement('small');
-    s.textContent = judul + (i.disabled ? ' 🔒' : '');
-    l.append(s, i);
-    if (tab !== 'Teks') return $('isi').append(l);
+    // Nominal berdiri sendiri diberi label dari tulisan di depannya, misalnya "DP Minimal"
+    const l = isian(k, /^Rp/.test(awal[k]) ? 'Nominal ' + (awal[sebelum(k)] || '') : (awal[k] || '').slice(0, 40));
     // Teks dikelompokkan per bagian halaman, dibuka satu-satu
     const b = k.split('_')[0];
     if (!kotak[b]) {
@@ -124,7 +242,10 @@ function gambar() {
     }
     kotak[b].append(l);
   });
-  $('riwayat').replaceChildren();
+  if (tab === 'Paket') gambarPaket();
+  if (tab === 'Kontak') gambarKontak();
+  if (tab === 'FAQ') gambarFaq();
+  $('pratinjau').hidden = !PRATINJAU.includes(tab);
   if (tab === 'Foto') gambarFoto();
   if (tab === 'Leads') gambarLeads();
   if (tab === 'Video') gambarVideo();
@@ -134,12 +255,6 @@ function gambar() {
   if (tab === 'Lainnya') gambarBackup();
   tandai();
   $('kaki').hidden = ['Leads', 'Testimoni', 'Statistik', 'Akun'].includes(tab);
-  if (tab === 'WA') api('riwayat').then(d => d.forEach(r => {
-    const p = document.createElement('small');
-    p.style.display = 'block';
-    p.textContent = `${r.waktu} UTC: ${r.lama || '(bawaan)'} → ${r.baru || '(bawaan)'}`;
-    $('riwayat').append(p);
-  })).catch(() => {});
 }
 
 // ---- Foto ----
@@ -160,7 +275,7 @@ async function kecilkan(file, tembus) {
 }
 
 function tombolUnggah(label, banyak, tembus, selesai) {
-  const l = el('label', label), i = el('input', '', { type: 'file', accept: 'image/*', multiple: banyak });
+  const l = el('label', label, { className: 'unggah' }), i = el('input', '', { type: 'file', accept: 'image/*', multiple: banyak });
   i.onchange = async () => {
     const urls = [];
     try {
@@ -349,7 +464,7 @@ function gambarBackup() {
     } catch (err) { pesan(err.message); }
     unduh.disabled = false;
   };
-  const l = el('label', 'Pulihkan dari file backup'), i = el('input', '', { type: 'file', accept: '.json,application/json' });
+  const l = el('label', 'Pulihkan dari file backup', { className: 'unggah' }), i = el('input', '', { type: 'file', accept: '.json,application/json' });
   i.onchange = async () => {
     const file = i.files[0];
     if (!file || !confirm('Isi web akan diganti dengan isi file backup ini. Lanjut?')) { i.value = ''; return; }
@@ -407,7 +522,7 @@ async function gambarUlasan() {
         t.disabled = false;
       };
       tulis();
-      d.append(status, el('h3', r[kol('Nama')]), el('small', `${r[kol('Layanan')]} · ${r[kol('Rating')]} · tampilkan nama: ${r[kol('Tampilkan Nama')]}`), el('p', r[kol('Ulasan')]), t);
+      d.append(status, el('h3', r[kol('Nama')]), el('small', 'Dikirim ' + r[kol('Waktu')], { className: 'blok' }), el('small', `${r[kol('Layanan')]} · ${r[kol('Rating')]} · tampilkan nama: ${r[kol('Tampilkan Nama')]}`), el('p', r[kol('Ulasan')]), t);
       wadah.append(d);
     });
   } catch (err) { wadah.textContent = err.message; }
@@ -482,10 +597,19 @@ async function buka() {
   catch (err) { $('login').hidden = false; throw err; }
   finally { $('memuat').hidden = true; }
   $('login').hidden = true; $('panel').hidden = false; $('kaki').hidden = false;
+  sessionStorage.setItem('dihitung', '1'); // preview tidak ikut dihitung sebagai kunjungan
+  $('web').onload = () => {
+    // Tombol booking melayang disembunyikan supaya tidak menutupi preview
+    const bar = $('web').contentDocument.getElementById('bookingBawah');
+    if (bar) bar.style.display = 'none';
+    setTimeout(segarkan, 1500);
+  };
+  $('web').src = '/';
   gambar();
 }
 
 intip($('sandi'));
+$('lipat').onclick = () => { const tutup = !$('web').hidden; $('web').hidden = tutup; $('lipat').textContent = tutup ? '👁 Buka preview' : '👁 Tutup preview'; };
 $('login').onsubmit = async e => {
   e.preventDefault();
   pesan('Memeriksa...');
@@ -501,7 +625,7 @@ $('simpan').onclick = async () => {
   try {
     if (Object.keys(ubah).length) { await api('simpan', { isi: ubah }); ubah = {}; }
     for (const nama of ubahGaleri) { await api('galeri', { nama, data: galeri[nama] }); ubahGaleri.delete(nama); }
-    await muat(); gambar(); pesan('Tersimpan.');
+    await muat(); gambar(); $('web').contentWindow.location.reload(); pesan('Tersimpan.');
   }
   catch (err) {
     pesan(err.message);
