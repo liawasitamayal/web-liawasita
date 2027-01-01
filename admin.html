@@ -18,7 +18,7 @@ summary{cursor:pointer;background:#fff;border:1px solid #8F6B2E;border-radius:12
 </main><footer id="kaki" hidden><button class="utama" id="simpan">Simpan</button></footer>
 <script>
 const $ = id => document.getElementById(id);
-const TAB = ['Teks', 'Harga', 'WA', 'FAQ', 'Foto', 'Lainnya'];
+const TAB = ['Teks', 'Harga', 'WA', 'FAQ', 'Foto', 'Leads', 'Lainnya'];
 let galeri = { slideshow: [], portofolio: [] };
 const ubahGaleri = new Set();
 const CATATAN = {
@@ -119,6 +119,8 @@ function gambar() {
   });
   $('riwayat').replaceChildren();
   if (tab === 'Foto') gambarFoto();
+  if (tab === 'Leads') gambarLeads();
+  $('kaki').hidden = tab === 'Leads';
   if (tab === 'WA') api('riwayat').then(d => d.forEach(r => {
     const p = document.createElement('small');
     p.style.display = 'block';
@@ -226,6 +228,55 @@ function deretFotoTentang() {
   d.append(el('img', '', { src: alamat(nilai.foto_tentang_transparan) }), x);
   kotak.append(d);
   return kotak;
+}
+
+// ---- Leads: data klien, hanya diambil saat tombol dipencet ----
+function gambarLeads() {
+  const b = el('button', '⬇ Download Excel', { className: 'utama' });
+  b.onclick = async () => {
+    b.disabled = true; pesan('Mengambil data...');
+    try {
+      const { baris } = await api('leads');
+      const a = el('a', '', { href: URL.createObjectURL(xlsx(baris)), download: 'leads-' + new Date().toLocaleDateString('sv-SE') + '.xlsx' });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      pesan(Math.max(0, baris.length - 1) + ' data diunduh.');
+    } catch (err) { pesan(err.message); }
+    b.disabled = false;
+  };
+  $('isi').append(el('p', 'Berisi data asli klien. Simpan baik-baik dan jangan diteruskan sembarangan.'), b);
+}
+
+// File .xlsx = beberapa XML di dalam ZIP tanpa kompresi. Semua sel ditulis sebagai teks (bukan rumus).
+const crcTabel = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+function zip(berkas) {
+  const t = new TextEncoder(), isi = [], daftar = [];
+  const angka = (...p) => { const out = []; for (const [v, n] of p) for (let i = 0; i < n; i++) out.push((v >>> (8 * i)) & 255); return new Uint8Array(out); };
+  let posisi = 0;
+  for (const [nama, teks] of Object.entries(berkas)) {
+    const n = t.encode(nama), d = t.encode(teks);
+    let c = -1; for (const x of d) c = crcTabel[(c ^ x) & 255] ^ (c >>> 8); c = (c ^ -1) >>> 0;
+    const umum = [[20, 2], [0x800, 2], [0, 2], [0, 2], [33, 2], [c, 4], [d.length, 4], [d.length, 4], [n.length, 2], [0, 2]];
+    const kepala = angka([0x04034b50, 4], ...umum);
+    isi.push(kepala, n, d);
+    daftar.push(angka([0x02014b50, 4], [20, 2], ...umum, [0, 2], [0, 2], [0, 2], [0, 4], [posisi, 4]), n);
+    posisi += kepala.length + n.length + d.length;
+  }
+  const ukuran = daftar.reduce((s, x) => s + x.length, 0), jumlah = daftar.length / 2;
+  return new Blob([...isi, ...daftar, angka([0x06054b50, 4], [0, 4], [jumlah, 2], [jumlah, 2], [ukuran, 4], [posisi, 4], [0, 2])],
+    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function xlsx(baris) {
+  const aman = v => String(v).replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const x = '<?xml version="1.0" encoding="UTF-8"?>', ns = 'http://schemas.openxmlformats.org/', tipe = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const rel = (jenis, tujuan) => `${x}<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/${jenis}" Target="${tujuan}"/></Relationships>`;
+  return zip({
+    '[Content_Types].xml': `${x}<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${tipe}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${tipe}worksheet+xml"/></Types>`,
+    '_rels/.rels': rel('officeDocument', 'xl/workbook.xml'),
+    'xl/workbook.xml': `${x}<workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets><sheet name="Leads" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': rel('worksheet', 'worksheets/sheet1.xml'),
+    'xl/worksheets/sheet1.xml': `${x}<worksheet xmlns="${ns}spreadsheetml/2006/main"><sheetData>${baris.map(r => '<row>' + r.map(v => `<c t="inlineStr"><is><t xml:space="preserve">${aman(v)}</t></is></c>`).join('') + '</row>').join('')}</sheetData></worksheet>`
+  });
 }
 
 async function buka() {
