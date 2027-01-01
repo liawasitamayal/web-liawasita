@@ -6,6 +6,7 @@ button{border:1px solid #8F6B2E;background:#fff;color:#8F6B2E;border-radius:20px
 nav{display:flex;flex-wrap:wrap;gap:6px}label{display:block;background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}
 input,textarea{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid #ddd;border-radius:8px;font:16px system-ui}
 small,.cat{color:#8F6B2E}footer{position:fixed;bottom:0;left:0;right:0;padding:10px;background:#faf7f2}footer button{display:block;width:100%;max-width:532px;margin:auto}[hidden]{display:none!important}
+summary{cursor:pointer;background:#fff;border:1px solid #8F6B2E;border-radius:12px;padding:14px;margin:8px 0;font-weight:600}details label{margin-left:8px}
 </style></head><body><main>
 <h1>Admin</h1>
 <form id="login"><label>Password<input type="password" id="sandi" autocomplete="current-password" required></label><button class="utama">Masuk</button></form>
@@ -20,8 +21,9 @@ const CATATAN = {
   WA: 'Ubah juga nomor di aplikasi. Aplikasi tidak ikut berubah.',
   Teks: 'Nama paket dikunci. Kosongkan isian untuk kembali ke nilai cadangan.'
 };
-const BAGIAN = { atas: 'Menu atas', utama: 'Pembuka', portofolio: 'Portofolio', pricelist: 'Paket wedding', nonwedding: 'Paket non-wedding', 'private-class': 'Private Class', testimoni: 'Testimoni', tnc: 'Syarat & ketentuan', popup: 'Popup booking', video: 'Video', bawah: 'Bagian bawah', faq: 'Tanya Jawab' };
+const BAGIAN = { atas: 'Menu atas', utama: 'Pembuka', tentang: 'Tentang', portofolio: 'Portofolio', pricelist: 'Paket wedding', nonwedding: 'Paket non-wedding', 'private-class': 'Private Class', testimoni: 'Testimoni', tnc: 'Syarat & ketentuan', popup: 'Popup booking', video: 'Video', bawah: 'Bagian bawah', faq: 'Tanya Jawab' };
 let namaHarga = {}, nilai = {}, awal = {}, kelompok = {}, kunciMati = new Set(), tab = 'Teks', ubah = {};
+const terbuka = new Set();
 
 async function api(rute, badan) {
   const r = await fetch('/api/' + rute, badan && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(badan) });
@@ -64,7 +66,9 @@ function gambar() {
     return b;
   }));
   $('catatan').textContent = CATATAN[tab] || '';
-  $('isi').replaceChildren(...kelompok[tab].map(k => {
+  const kotak = {};
+  $('isi').replaceChildren();
+  kelompok[tab].forEach(k => {
     const l = document.createElement('label');
     const panjang = (awal[k] || '').length > 50;
     const i = document.createElement(panjang ? 'textarea' : 'input');
@@ -72,12 +76,22 @@ function gambar() {
     i.value = nilai[k];
     i.disabled = kunciMati.has(k);
     i.oninput = () => { nilai[k] = i.value; if (i.value === awal[k]) delete ubah[k]; else ubah[k] = i.value; };
-    const judul = k === 'nomor_wa' ? 'Nomor WhatsApp admin' : k === 'foto_tentang_transparan' ? 'Link foto Tentang (kosong = foto bawaan)' : k === 'link_instagram' ? 'Link Instagram (kosong = bawaan)' : namaHarga[k] || `${BAGIAN[k.replace(/_\d+$/, '')] || k} · ${(awal[k] || '').slice(0, 40)}`;
+    const judul = k === 'nomor_wa' ? 'Nomor WhatsApp admin' : k === 'foto_tentang_transparan' ? 'Link foto Tentang (kosong = foto bawaan)' : k === 'link_instagram' ? 'Link Instagram (kosong = bawaan)' : namaHarga[k] || (awal[k] || '').slice(0, 40);
     const s = document.createElement('small');
     s.textContent = judul + (i.disabled ? ' 🔒' : '');
     l.append(s, i);
-    return l;
-  }));
+    if (tab !== 'Teks') return $('isi').append(l);
+    // Teks dikelompokkan per bagian halaman, dibuka satu-satu
+    const b = k.split('_')[0];
+    if (!kotak[b]) {
+      const d = document.createElement('details'), j = document.createElement('summary');
+      j.textContent = BAGIAN[b] || b;
+      d.open = terbuka.has(b);
+      d.ontoggle = () => d.open ? terbuka.add(b) : terbuka.delete(b);
+      d.append(j); $('isi').append(kotak[b] = d);
+    }
+    kotak[b].append(l);
+  });
   $('riwayat').replaceChildren();
   if (tab === 'WA') api('riwayat').then(d => d.forEach(r => {
     const p = document.createElement('small');
