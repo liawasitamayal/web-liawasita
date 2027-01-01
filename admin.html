@@ -13,13 +13,14 @@ small,.cat{color:#8F6B2E}footer{position:fixed;bottom:0;left:0;right:0;padding:1
 summary{cursor:pointer;background:#fff;border:1px solid #8F6B2E;border-radius:12px;padding:14px;margin:8px 0;font-weight:600}details label{margin-left:8px}
 </style></head><body><main>
 <h1>Admin</h1>
-<form id="login"><label>Password<input type="password" id="sandi" autocomplete="current-password" required></label><button class="utama">Masuk</button></form>
+<p id="memuat">Memuat...</p>
+<form id="login" hidden><label>ID (kosongkan kalau belum pernah bikin)<input id="id" autocomplete="username" autocapitalize="none"></label><label>Password<input type="password" id="sandi" autocomplete="current-password" required></label><button class="utama">Masuk</button></form>
 <div id="panel" hidden><nav id="nav"></nav><p class="cat" id="catatan"></p><div id="isi"></div><div id="riwayat"></div><p><button id="keluar">Keluar (semua perangkat)</button></p></div>
 <p id="pesan" role="status"></p>
 </main><footer id="kaki" hidden><button class="utama" id="simpan">Simpan</button></footer>
 <script>
 const $ = id => document.getElementById(id);
-const TAB = ['Teks', 'Harga', 'WA', 'FAQ', 'Foto', 'Video', 'Testimoni', 'Leads', 'Statistik', 'Lainnya'];
+const TAB = ['Teks', 'Harga', 'WA', 'FAQ', 'Foto', 'Video', 'Testimoni', 'Leads', 'Statistik', 'Akun', 'Lainnya'];
 let galeri = { slideshow: [], portofolio: [], video: [] }, tentangBawaan = '';
 const ubahGaleri = new Set();
 const CATATAN = {
@@ -46,8 +47,10 @@ async function muat() {
   const src = web.getElementById('fotoTentang')?.getAttribute('src');
   tentangBawaan = src ? '/' + src.replace(/^\//, '') : '';
   const sheetUrl = /https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.exec(html)?.[0];
-  const sheet = sheetUrl ? await fetch(sheetUrl + '?jenis=teks').then(r => r.json()).catch(() => null) : {};
-  const db = await api('teks');
+  const dariSheet = jenis => sheetUrl ? fetch(sheetUrl + '?jenis=' + jenis).then(r => r.json()).catch(() => null) : Promise.resolve([]);
+  const [sheet, db, dbFoto, sSlide, sPorto, sVideo] = await Promise.all([
+    sheetUrl ? dariSheet('teks') : {}, api('teks'), api('galeri-admin'), dariSheet('slideshow'), dariSheet('portofolio'), dariSheet('video')
+  ]);
   const bawaan = {};
   web.querySelectorAll('[data-teks]').forEach(e => { bawaan[e.dataset.teks] ??= e.textContent.trim(); });
   const namaPaket = new Set([...web.querySelectorAll('input[name=pilih_paket]')].map(i => i.value));
@@ -59,12 +62,10 @@ async function muat() {
   for (const sumber of [sheet || {}, db]) for (const [k, v] of Object.entries(sumber)) if (k in nilai && String(v).trim()) nilai[k] = String(v);
   awal = { ...nilai };
   // Foto: dari database. Kalau belum pernah disimpan, diambil dari Sheet.
-  const dbFoto = await api('galeri-admin');
-  const dariSheet = jenis => sheetUrl ? fetch(sheetUrl + '?jenis=' + jenis).then(r => r.json()).catch(() => null) : [];
-  const slide = dbFoto.slideshow || await dariSheet('slideshow');
+  const slide = dbFoto.slideshow || sSlide;
   let porto = dbFoto.portofolio;
   if (!porto) {
-    const baris = await dariSheet('portofolio');
+    const baris = sPorto;
     if (baris) {
       const grup = new Map();
       baris.filter(f => f.foto).forEach(f => {
@@ -77,7 +78,7 @@ async function muat() {
   }
   // null = Sheet tidak terbaca. Jangan bisa disimpan, supaya foto lama tidak tertimpa daftar kosong.
   galeri = { slideshow: slide && slide.filter(u => String(u).startsWith('https://') || String(u).startsWith('/foto/')), portofolio: porto };
-  const video = dbFoto.video || await dariSheet('video');
+  const video = dbFoto.video || sVideo;
   galeri.video = video && video.map(v => ({ ...v }));
   kelompok = Object.fromEntries(TAB.map(t => [t, []]));
   for (const k of Object.keys(nilai)) {
@@ -128,7 +129,8 @@ function gambar() {
   if (tab === 'Video') gambarVideo();
   if (tab === 'Testimoni') gambarUlasan();
   if (tab === 'Statistik') gambarStatistik();
-  $('kaki').hidden = ['Leads', 'Testimoni', 'Statistik'].includes(tab);
+  if (tab === 'Akun') gambarAkun();
+  $('kaki').hidden = ['Leads', 'Testimoni', 'Statistik', 'Akun'].includes(tab);
   if (tab === 'WA') api('riwayat').then(d => d.forEach(r => {
     const p = document.createElement('small');
     p.style.display = 'block';
@@ -250,6 +252,27 @@ function deretFotoTentang() {
   return kotak;
 }
 
+// ---- Akun ----
+function gambarAkun() {
+  const f = el('form');
+  const isian = (label, atr) => { const l = el('label', label), i = el('input', '', { required: true, autocapitalize: 'none', ...atr }); l.append(i); f.append(l); return i; };
+  const idLama = isian('ID sekarang (kosongkan kalau belum pernah bikin)', { required: false, autocomplete: 'username' });
+  const lama = isian('Password sekarang', { type: 'password', autocomplete: 'current-password' });
+  const idBaru = isian('ID baru', { autocomplete: 'off' });
+  const baru = isian('Password baru (minimal 12 karakter)', { type: 'password', autocomplete: 'new-password', minLength: 12 });
+  const ulang = isian('Ulangi password baru', { type: 'password', autocomplete: 'new-password' });
+  f.append(el('button', 'Ganti ID & password', { className: 'utama' }));
+  f.onsubmit = async e => {
+    e.preventDefault();
+    if (baru.value !== ulang.value) return pesan('Password baru tidak sama.');
+    try {
+      await api('akun', { idLama: idLama.value, sandiLama: lama.value, idBaru: idBaru.value, sandiBaru: baru.value });
+      f.reset(); pesan('ID dan password sudah diganti. Perangkat lain harus masuk lagi.');
+    } catch (err) { pesan(err.message); }
+  };
+  $('isi').append(el('p', 'Lupa ID atau password: ganti rahasia ADMIN_PASSWORD di Cloudflare, lalu masuk pakai itu.'), f);
+}
+
 // ---- Video ----
 function gambarVideo() {
   if (!galeri.video) return $('isi').append(el('p', 'Video lama tidak terbaca. Muat ulang halaman.'));
@@ -362,7 +385,10 @@ function xlsx(baris) {
 }
 
 async function buka() {
-  await muat();
+  $('login').hidden = true; $('memuat').hidden = false;
+  try { await muat(); }
+  catch (err) { $('login').hidden = false; throw err; }
+  finally { $('memuat').hidden = true; }
   $('login').hidden = true; $('panel').hidden = false; $('kaki').hidden = false;
   gambar();
 }
@@ -370,7 +396,7 @@ async function buka() {
 $('login').onsubmit = async e => {
   e.preventDefault();
   pesan('Memeriksa...');
-  try { await api('login', { password: $('sandi').value }); $('sandi').value = ''; pesan(''); await buka(); }
+  try { await api('login', { id: $('id').value, password: $('sandi').value }); $('sandi').value = ''; pesan(''); await buka(); }
   catch (err) { pesan(err.message); }
 };
 $('simpan').onclick = async () => {
@@ -391,5 +417,6 @@ $('simpan').onclick = async () => {
 };
 $('keluar').onclick = async () => { await api('logout', {}).catch(() => {}); location.reload(); };
 // Masih punya sesi? Langsung buka.
-api('riwayat').then(buka).catch(() => {});
+api('riwayat').then(buka, err => { $('login').hidden = false; if (err.status !== 401) pesan(err.message); })
+  .catch(err => pesan(err.message)).finally(() => { $('memuat').hidden = true; });
 </script></body></html>
