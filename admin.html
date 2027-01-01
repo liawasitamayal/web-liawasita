@@ -20,7 +20,8 @@ const CATATAN = {
   WA: 'Ubah juga nomor di aplikasi. Aplikasi tidak ikut berubah.',
   Teks: 'Nama paket dikunci. Kosongkan isian untuk kembali ke nilai cadangan.'
 };
-let nilai = {}, awal = {}, kelompok = {}, kunciMati = new Set(), tab = 'Teks', ubah = {};
+const BAGIAN = { atas: 'Menu atas', utama: 'Pembuka', portofolio: 'Portofolio', pricelist: 'Paket wedding', nonwedding: 'Paket non-wedding', 'private-class': 'Private Class', testimoni: 'Testimoni', tnc: 'Syarat & ketentuan', popup: 'Popup booking', video: 'Video', bawah: 'Bagian bawah', faq: 'Tanya Jawab' };
+let namaHarga = {}, nilai = {}, awal = {}, kelompok = {}, kunciMati = new Set(), tab = 'Teks', ubah = {};
 
 async function api(rute, badan) {
   const r = await fetch('/api/' + rute, badan && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(badan) });
@@ -42,13 +43,14 @@ async function muat() {
   const namaPaket = new Set([...web.querySelectorAll('input[name=pilih_paket]')].map(i => i.value));
   web.querySelectorAll('input[name=pilih_paket] + * b [data-teks]').forEach(e => kunciMati.add(e.dataset.teks));
   Object.keys(bawaan).forEach(k => { if (namaPaket.has(bawaan[k])) kunciMati.add(k); });
+  web.querySelectorAll('input[name=pilih_paket]').forEach(i => { const h = i.nextElementSibling?.querySelector('.harga [data-teks]'); if (h) namaHarga[h.dataset.teks] = i.value; });
   const wa = /628\d{7,11}/.exec(html)?.[0] || '';
   nilai = { ...bawaan, nomor_wa: wa, foto_tentang_transparan: '', link_instagram: '' };
   for (const sumber of [sheet || {}, db]) for (const [k, v] of Object.entries(sumber)) if (k in nilai && String(v).trim()) nilai[k] = String(v);
   awal = { ...nilai };
   kelompok = Object.fromEntries(TAB.map(t => [t, []]));
   for (const k of Object.keys(nilai)) {
-    const t = k === 'nomor_wa' ? 'WA' : /^(foto_|link_)/.test(k) ? 'Lainnya' : k.startsWith('faq_') ? 'FAQ' : /^Rp/i.test(bawaan[k]) ? 'Harga' : 'Teks';
+    const t = k === 'nomor_wa' ? 'WA' : /^(foto_|link_)/.test(k) ? 'Lainnya' : k.startsWith('faq_') ? 'FAQ' : namaHarga[k] || /^Rp/i.test(bawaan[k]) ? 'Harga' : 'Teks';
     kelompok[t].push(k);
   }
   if (!sheet) pesan('Sheet tidak terbaca, sebagian isian mungkin bukan yang tampil di web.');
@@ -70,7 +72,7 @@ function gambar() {
     i.value = nilai[k];
     i.disabled = kunciMati.has(k);
     i.oninput = () => { nilai[k] = i.value; if (i.value === awal[k]) delete ubah[k]; else ubah[k] = i.value; };
-    const judul = k === 'nomor_wa' ? 'Nomor WhatsApp admin' : k === 'foto_tentang_transparan' ? 'Link foto Tentang (kosong = foto bawaan)' : k === 'link_instagram' ? 'Link Instagram (kosong = bawaan)' : k;
+    const judul = k === 'nomor_wa' ? 'Nomor WhatsApp admin' : k === 'foto_tentang_transparan' ? 'Link foto Tentang (kosong = foto bawaan)' : k === 'link_instagram' ? 'Link Instagram (kosong = bawaan)' : namaHarga[k] || `${BAGIAN[k.replace(/_\d+$/, '')] || k} · ${(awal[k] || '').slice(0, 40)}`;
     const s = document.createElement('small');
     s.textContent = judul + (i.disabled ? ' 🔒' : '');
     l.append(s, i);
