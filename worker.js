@@ -115,6 +115,16 @@ async function unggah(req, env) {
   return json({ url: '/foto/' + id });
 }
 
+// Leads tetap di Sheet. Diambil lewat Apps Script memakai rahasia LEADS_KUNCI, tidak disimpan di database.
+async function leads(env) {
+  if (!env.LEADS_KUNCI || env.LEADS_KUNCI.length < 20 || !env.SHEET_URL)
+    return json({ pesan: 'Rahasia LEADS_KUNCI belum disetel di Cloudflare (minimal 20 karakter).' }, 503);
+  const r = await fetch(env.SHEET_URL + '?jenis=leads&kunci=' + encodeURIComponent(env.LEADS_KUNCI)).catch(() => null);
+  const d = r && await r.json().catch(() => null);
+  if (!d?.ok || !Array.isArray(d.baris)) return json({ pesan: 'Sheet menolak. Cek kode Apps Script dan kunci ADMIN_KUNCI.' }, 502);
+  return json({ baris: d.baris });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -147,6 +157,10 @@ export default {
         if (!await sudahMasuk(req, env)) return json({ pesan: 'Belum masuk.' }, 401);
         const { results } = await env.DB.prepare("SELECT lama,baru,waktu FROM riwayat WHERE kunci='nomor_wa' ORDER BY id DESC LIMIT 10").all();
         return json(results);
+      }
+      if (rute === 'GET /api/leads') {
+        if (!await sudahMasuk(req, env)) return json({ pesan: 'Belum masuk.' }, 401);
+        return await leads(env);
       }
       if (req.method !== 'POST') return json({ pesan: 'Tidak ada.' }, 404);
       if (req.headers.get('Origin') !== url.origin) return json({ pesan: 'Ditolak.' }, 403);
