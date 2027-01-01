@@ -58,6 +58,16 @@
   @keyframes hidup{from{transform:translate(-5px,3px) rotateY(-9deg) scale(1)}to{transform:translate(5px,-3px) rotateY(9deg) scale(1.035)}}
   @keyframes cahaya{from{opacity:.45;transform:scale(.94)}to{opacity:1;transform:scale(1.08)}}
   @media (prefers-reduced-motion:reduce){.satin::before,#fotoTentang,.foto-hidup::before{animation:none}}
+  /* Daftar paket di popup booking */
+  .pilihan{display:grid;gap:6px}
+  .pilihan label{position:relative;cursor:pointer}
+  .pilihan input{position:absolute;opacity:0;width:1px;height:1px}
+  .baris{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 14px;border:1px solid #2E2922;border-radius:12px;background:#0E0D0C;font-size:13px;line-height:1.35;transition:border-color .2s,background-color .2s}
+  .baris b{font-weight:600}.baris small{display:block;font-size:11px;color:#A8A096}
+  .harga{flex-shrink:0;text-align:right;font-weight:600;color:#D8B878}.harga span{display:block}
+  @media (max-width:359px){.baris{gap:8px;padding:8px 10px;font-size:12px}}
+  .pilihan input:checked+.baris{border-color:#D8B878;background:#2A2317;box-shadow:inset 0 0 0 1px #D8B878}
+  .pilihan input:focus-visible+.baris{outline:2px solid #EAD39C;outline-offset:2px}
   /* Tombol booking bawah layar HP */
   #bookingBawah{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 16px calc(18px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;opacity:0;transform:translateY(28px) scale(.96);visibility:hidden;transition:transform .55s cubic-bezier(.2,.9,.25,1.15),opacity .35s,visibility .35s}
   #bookingBawah.tampil{opacity:1;transform:none;visibility:visible}
@@ -598,7 +608,22 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 <p class="text-xs text-lux-muted mt-1" data-teks="popup_3">Data Anda membantu Admin mengecek ketersediaan jadwal &amp; estimasi transport lokasi secara akurat.</p>
 <form class="mt-6 space-y-4" id="leadForm" onsubmit="handleLeadSubmit(event)">
 <input id="leadPaket" name="paket_pilihan" type="hidden" value=""/>
-<div>
+<!-- Daftar paket: hanya muncul dari tombol umum (chat admin, cek jadwal). Harganya ikut Sheet lewat kunci yang sama dengan daftar harga.
+     value = nama paket yang dikirim ke Leads dan WhatsApp, harus sama dengan nama di tombol paket (dibaca aplikasi). -->
+<fieldset class="hidden" id="pilihPaket">
+<legend class="block text-xs font-semibold text-lux-goldLight mb-1.5" data-teks="popup_10">Pilih Paket / Layanan</legend>
+<div class="pilihan">
+<label><input name="pilih_paket" type="radio" value="Wedding - Makeup Only"/><span class="baris"><span><b>Wedding <span data-teks="pricelist_5">Makeup Only</span></b></span><span class="harga"><span data-teks="pricelist_7">Rp 5.000.000</span></span></span></label>
+<label><input name="pilih_paket" type="radio" value="Wedding - Makeup &amp; Attire"/><span class="baris"><span><b>Wedding <span data-teks="pricelist_18">Makeup &amp; Attire</span></b></span><span class="harga"><span data-teks="pricelist_20">Rp 10.000.000</span></span></span></label>
+<label><input name="pilih_paket" type="radio" value="Prewedding Indoor"/><span class="baris"><span><b><span data-teks="nonwedding_7">Prewedding Indoor</span></b></span><span class="harga"><span data-teks="nonwedding_9">Rp 2.500.000</span></span></span></label>
+<label><input name="pilih_paket" type="radio" value="Engagement / Aqiqah / Khitan"/><span class="baris"><span><b><span data-teks="nonwedding_16">Engagement</span></b><small><span data-teks="nonwedding_17">Juga untuk Aqiqah &amp; Khitan</span></small></span><span class="harga"><span data-teks="nonwedding_18">Rp 1.000.000</span></span></span></label>
+<label><input name="pilih_paket" type="radio" value="Graduation / Bridesmaid / Party"/><span class="baris"><span><b><span data-teks="nonwedding_22">Graduation &amp; Party</span></b><small><span data-teks="nonwedding_23">Juga untuk Bridesmaid</span></small></span><span class="harga"><span data-teks="nonwedding_24">Reguler Rp 350.000</span><span data-teks="nonwedding_25">Premium Rp 500.000</span></span></span></label>
+<label><input name="pilih_paket" type="radio" value="Private Class For Professional"/><span class="baris"><span><b>Private Class</b><small>Kelas makeup</small></span><span class="harga"><span data-teks="private-class_5">Rp 4.000.000</span></span></span></label>
+<label><input id="pilihBelum" name="pilih_paket" type="radio" value=""/><span class="baris"><b data-teks="popup_11">Belum tahu, mau tanya dulu</b></span></label>
+</div>
+<p class="text-[11px] text-lux-muted mt-2" data-teks="pricelist_3">Harga paket khusus wilayah Kotabumi. Acara luar kota dikenakan biaya transport sesuai jarak.</p>
+</fieldset>
+<div id="paketTerpilih">
 <label class="block text-xs font-semibold text-lux-goldLight mb-1.5" data-teks="popup_4">Paket / Layanan Dipilih</label>
 <input class="w-full px-3.5 py-2.5 rounded-xl bg-lux-bg border border-lux-border text-xs text-lux-gold font-medium" id="displayPaket" readonly="" type="text"/>
 </div>
@@ -651,12 +676,22 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
     const modal = document.getElementById('leadModal');
     const leadPaketInput = document.getElementById('leadPaket');
     const displayPaketInput = document.getElementById('displayPaket');
+    const pilihPaket = document.getElementById('pilihPaket');
+    pilihPaket.addEventListener('change', e => { leadPaketInput.value = e.target.value; });
 
     function openLeadModal(paketName) {
       leadPaketInput.value = paketName;
       displayPaketInput.value = paketName;
+      // Dari tombol paket: paketnya sudah jelas. Dari tombol umum: tampilkan daftar paket dan harga.
+      const sudahPilih = [...pilihPaket.querySelectorAll('input')].some(r => r.value === paketName);
+      pilihPaket.classList.toggle('hidden', sudahPilih);
+      document.getElementById('paketTerpilih').classList.toggle('hidden', !sudahPilih);
+      const belum = document.getElementById('pilihBelum');
+      belum.value = sudahPilih ? '' : paketName; // belum pilih paket: nama tombolnya yang dikirim, seperti biasa
+      belum.checked = true;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      modal.scrollTop = 0;
     }
 
     function closeLeadModal() {
@@ -678,6 +713,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 
       const form = document.getElementById('leadForm');
       const formData = new FormData(form);
+      formData.delete('pilih_paket'); // pilihannya sudah disalin ke paket_pilihan
 
       const paket = formData.get('paket_pilihan');
       const nama = formData.get('nama_klien');
