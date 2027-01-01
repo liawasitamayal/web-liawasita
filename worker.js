@@ -221,9 +221,8 @@ export default {
       }
       if (rute === 'GET /api/statistik') {
         if (!await sudahMasuk(req, env)) return json({ pesan: 'Belum masuk.' }, 401);
-        const { results } = await env.DB.prepare('SELECT hari,jumlah FROM kunjungan WHERE hari>=? ORDER BY hari').bind(hariIni(29)).all();
-        const peta = Object.fromEntries(results.map(r => [r.hari, r.jumlah]));
-        return json(Array.from({ length: 30 }, (_, i) => ({ hari: hariIni(29 - i), jumlah: peta[hariIni(29 - i)] || 0 })));
+        const { results } = await env.DB.prepare('SELECT hari,jumlah FROM kunjungan ORDER BY hari').all();
+        return json({ hariIni: hariIni(), data: results });
       }
       if (req.method !== 'POST') return json({ pesan: 'Tidak ada.' }, 404);
       if (req.headers.get('Origin') !== url.origin) return json({ pesan: 'Ditolak.' }, 403);
