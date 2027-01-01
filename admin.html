@@ -131,6 +131,8 @@ function gambar() {
   if (tab === 'Testimoni') gambarUlasan();
   if (tab === 'Statistik') gambarStatistik();
   if (tab === 'Akun') gambarAkun();
+  if (tab === 'Lainnya') gambarBackup();
+  tandai();
   $('kaki').hidden = ['Leads', 'Testimoni', 'Statistik', 'Akun'].includes(tab);
   if (tab === 'WA') api('riwayat').then(d => d.forEach(r => {
     const p = document.createElement('small');
@@ -279,6 +281,88 @@ function gambarAkun() {
     } catch (err) { pesan(err.message); }
   };
   $('isi').append(el('p', 'Lupa ID atau password: ganti rahasia ADMIN_PASSWORD di Cloudflare, lalu masuk pakai itu.'), f);
+}
+
+// ---- Belum disimpan ----
+const belumDisimpan = () => Object.keys(ubah).length > 0 || ubahGaleri.size > 0;
+const tandai = () => { $('simpan').textContent = belumDisimpan() ? 'Simpan (ada yang belum disimpan)' : 'Simpan'; };
+for (const jenis of ['input', 'click', 'change']) document.addEventListener(jenis, () => setTimeout(tandai));
+// Safari iPhone tidak menampilkan peringatan ini, jadi tulisan di tombol Simpan juga berubah
+addEventListener('beforeunload', e => { if (belumDisimpan()) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---- Backup: teks, harga, WA, FAQ, foto, video. Testimoni dan Leads ada di Sheet. ----
+const FOTO_LOKAL = /^\/foto\/[a-f0-9]{32}$/;
+const semuaFoto = (isi, g) => [...new Set([isi.foto_tentang_transparan, ...(g.slideshow || []), ...(g.portofolio || []).flatMap(k => k.foto)].filter(u => FOTO_LOKAL.test(u)))];
+const keData = blob => new Promise((ok, gagal) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = gagal; f.readAsDataURL(blob); });
+
+async function buatBackup() {
+  const isi = await api('teks');
+  const g = { slideshow: galeri.slideshow, portofolio: galeri.portofolio, video: galeri.video };
+  const foto = {}, daftar = semuaFoto(isi, g);
+  for (const [n, u] of daftar.entries()) {
+    pesan(`Menyalin foto ${n + 1} dari ${daftar.length}...`);
+    const r = await fetch(u);
+    if (!r.ok) throw new Error('Satu foto gagal diambil, backup dibatalkan.');
+    foto[u] = await keData(await r.blob());
+  }
+  return new Blob([JSON.stringify({ jenis: 'backup-admin', waktu: new Date().toISOString(), isi, galeri: g, foto })], { type: 'application/json' });
+}
+
+async function pulihkan(file) {
+  const b = JSON.parse(await file.text().catch(() => ''));
+  if (b?.jenis !== 'backup-admin' || !b.isi || !b.galeri) throw new Error('Ini bukan file backup admin.');
+  // Foto yang sudah terhapus dari database diunggah lagi, alamatnya diganti yang baru
+  const ganti = {}, daftar = semuaFoto(b.isi, b.galeri);
+  for (const [n, u] of daftar.entries()) {
+    pesan(`Mengecek foto ${n + 1} dari ${daftar.length}...`);
+    if ((await fetch(u, { method: 'GET', cache: 'no-store' })).ok) continue;
+    if (!String(b.foto?.[u]).startsWith('data:image/')) throw new Error('Ada foto yang tidak ikut di file backup.');
+    const blob = await (await fetch(b.foto[u])).blob();
+    const r = await fetch('/api/foto', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.pesan || 'Gagal mengunggah foto.');
+    ganti[u] = d.url;
+  }
+  const baru = u => ganti[u] || u;
+  pesan('Memulihkan...');
+  const sekarang = await api('teks');
+  const isi = Object.fromEntries(Object.keys(sekarang).map(k => [k, '']));
+  for (const [k, v] of Object.entries(b.isi)) isi[k] = baru(v);
+  if (Object.keys(isi).length) await api('simpan', { isi });
+  const g = b.galeri;
+  if (g.slideshow) await api('galeri', { nama: 'slideshow', data: g.slideshow.map(baru) });
+  if (g.portofolio) await api('galeri', { nama: 'portofolio', data: g.portofolio.map(k => ({ ...k, foto: k.foto.map(baru) })) });
+  if (g.video) await api('galeri', { nama: 'video', data: g.video });
+}
+
+function gambarBackup() {
+  const d = el('section', '', { className: 'c' });
+  const unduh = el('button', '⬇ Download backup', { className: 'utama' });
+  unduh.onclick = async () => {
+    unduh.disabled = true;
+    try {
+      if (belumDisimpan()) throw new Error('Simpan dulu perubahan lu, baru backup.');
+      const a = el('a', '', { href: URL.createObjectURL(await buatBackup()), download: 'backup-web-' + new Date().toLocaleDateString('sv-SE') + '.json' });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      pesan('Backup diunduh. Simpan filenya.');
+    } catch (err) { pesan(err.message); }
+    unduh.disabled = false;
+  };
+  const l = el('label', 'Pulihkan dari file backup'), i = el('input', '', { type: 'file', accept: '.json,application/json' });
+  i.onchange = async () => {
+    const file = i.files[0];
+    if (!file || !confirm('Isi web akan diganti dengan isi file backup ini. Lanjut?')) { i.value = ''; return; }
+    try {
+      await pulihkan(file);
+      ubah = {}; ubahGaleri.clear();
+      await muat(); gambar(); pesan('Sudah dipulihkan.');
+    } catch (err) { pesan(err.message); }
+    i.value = '';
+  };
+  l.append(i);
+  d.append(el('h3', 'Backup'), el('p', 'Berisi teks, harga, nomor WA, FAQ, foto, dan video. Testimoni dan Leads tersimpan di Sheet.'), unduh, l);
+  $('isi').append(d);
 }
 
 // ---- Video ----
