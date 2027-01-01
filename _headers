@@ -10,3 +10,7 @@
 /font/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+
+# Halaman admin tidak boleh masuk mesin pencari
+/admin
+  X-Robots-Tag: noindex, nofollow

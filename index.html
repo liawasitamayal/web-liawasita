@@ -1022,9 +1022,12 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
       .catch(err => console.error('Video:', err));
   </script>
 <script>
-    fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=teks')
-      .then(r => r.json())
-      .then(data => {
+    // Isi dari halaman admin (/api/teks) menimpa isi Sheet. Salah satu mati, yang lain tetap dipakai.
+    const ambil = alamat => fetch(alamat).then(r => r.ok ? r.json() : {})
+      .catch(err => { console.error('Teks:', err); return {}; });
+    Promise.all([ambil(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=teks'), ambil('/api/teks')])
+      .then(([sheet, admin]) => {
+        const data = { ...sheet, ...admin };
         document.querySelectorAll('[data-teks]').forEach(el => {
           const isi = data[el.dataset.teks];
           if (isi) el.textContent = isi;

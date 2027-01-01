@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px system-ui;background:#faf7f2;color:#222}main{max-width:560px;margin:auto;padding:14px 14px 90px}
+button{border:1px solid #8F6B2E;background:#fff;color:#8F6B2E;border-radius:20px;padding:8px 14px;font:inherit}button.on,.utama{background:#8F6B2E;color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:6px}label{display:block;background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}
+input,textarea{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid #ddd;border-radius:8px;font:16px system-ui}
+small,.cat{color:#8F6B2E}footer{position:fixed;bottom:0;left:0;right:0;padding:10px;background:#faf7f2}footer button{display:block;width:100%;max-width:532px;margin:auto}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Admin</h1>
+<form id="login"><label>Password<input type="password" id="sandi" autocomplete="current-password" required></label><button class="utama">Masuk</button></form>
+<div id="panel" hidden><nav id="nav"></nav><p class="cat" id="catatan"></p><div id="isi"></div><div id="riwayat"></div><p><button id="keluar">Keluar (semua perangkat)</button></p></div>
+<p id="pesan" role="status"></p>
+</main><footer id="kaki" hidden><button class="utama" id="simpan">Simpan</button></footer>
+<script>
+const $ = id => document.getElementById(id);
+const TAB = ['Teks', 'Harga', 'WA', 'FAQ', 'Lainnya'];
+const CATATAN = {
+  Harga: 'Ubah juga harga di aplikasi. Aplikasi tidak ikut berubah.',
+  WA: 'Ubah juga nomor di aplikasi. Aplikasi tidak ikut berubah.',
+  Teks: 'Nama paket dikunci. Kosongkan isian untuk kembali ke nilai cadangan.'
+};
+let nilai = {}, awal = {}, kelompok = {}, kunciMati = new Set(), tab = 'Teks', ubah = {};
+
+async function api(rute, badan) {
+  const r = await fetch('/api/' + rute, badan && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(badan) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(d.pesan || 'Gagal (' + r.status + ')'), { status: r.status });
+  return d;
+}
+const pesan = t => { $('pesan').textContent = t; };
+
+// Isian awal dibaca dari halaman web, lalu Sheet, lalu database: urutan yang sama dengan yang tampil di web.
+async function muat() {
+  const html = await (await fetch('/', { cache: 'no-store' })).text();
+  const web = new DOMParser().parseFromString(html, 'text/html');
+  const sheetUrl = /https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.exec(html)?.[0];
+  const sheet = sheetUrl ? await fetch(sheetUrl + '?jenis=teks').then(r => r.json()).catch(() => null) : {};
+  const db = await api('teks');
+  const bawaan = {};
+  web.querySelectorAll('[data-teks]').forEach(e => { bawaan[e.dataset.teks] ??= e.textContent.trim(); });
+  const namaPaket = new Set([...web.querySelectorAll('input[name=pilih_paket]')].map(i => i.value));
+  web.querySelectorAll('input[name=pilih_paket] + * b [data-teks]').forEach(e => kunciMati.add(e.dataset.teks));
+  Object.keys(bawaan).forEach(k => { if (namaPaket.has(bawaan[k])) kunciMati.add(k); });
+  const wa = /628\d{7,11}/.exec(html)?.[0] || '';
+  nilai = { ...bawaan, nomor_wa: wa, foto_tentang_transparan: '', link_instagram: '' };
+  for (const sumber of [sheet || {}, db]) for (const [k, v] of Object.entries(sumber)) if (k in nilai && String(v).trim()) nilai[k] = String(v);
+  awal = { ...nilai };
+  kelompok = Object.fromEntries(TAB.map(t => [t, []]));
+  for (const k of Object.keys(nilai)) {
+    const t = k === 'nomor_wa' ? 'WA' : /^(foto_|link_)/.test(k) ? 'Lainnya' : k.startsWith('faq_') ? 'FAQ' : /^Rp/i.test(bawaan[k]) ? 'Harga' : 'Teks';
+    kelompok[t].push(k);
+  }
+  if (!sheet) pesan('Sheet tidak terbaca, sebagian isian mungkin bukan yang tampil di web.');
+}
+
+function gambar() {
+  $('nav').replaceChildren(...TAB.map(t => {
+    const b = document.createElement('button');
+    b.textContent = t; b.className = t === tab ? 'on' : '';
+    b.onclick = () => { tab = t; gambar(); };
+    return b;
+  }));
+  $('catatan').textContent = CATATAN[tab] || '';
+  $('isi').replaceChildren(...kelompok[tab].map(k => {
+    const l = document.createElement('label');
+    const panjang = (awal[k] || '').length > 50;
+    const i = document.createElement(panjang ? 'textarea' : 'input');
+    if (panjang) i.rows = 3;
+    i.value = nilai[k];
+    i.disabled = kunciMati.has(k);
+    i.oninput = () => { nilai[k] = i.value; if (i.value === awal[k]) delete ubah[k]; else ubah[k] = i.value; };
+    const judul = k === 'nomor_wa' ? 'Nomor WhatsApp admin' : k === 'foto_tentang_transparan' ? 'Link foto Tentang (kosong = foto bawaan)' : k === 'link_instagram' ? 'Link Instagram (kosong = bawaan)' : k;
+    const s = document.createElement('small');
+    s.textContent = judul + (i.disabled ? ' 🔒' : '');
+    l.append(s, i);
+    return l;
+  }));
+  $('riwayat').replaceChildren();
+  if (tab === 'WA') api('riwayat').then(d => d.forEach(r => {
+    const p = document.createElement('small');
+    p.style.display = 'block';
+    p.textContent = `${r.waktu} UTC: ${r.lama || '(bawaan)'} → ${r.baru || '(bawaan)'}`;
+    $('riwayat').append(p);
+  })).catch(() => {});
+}
+
+async function buka() {
+  await muat();
+  $('login').hidden = true; $('panel').hidden = false; $('kaki').hidden = false;
+  gambar();
+}
+
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  pesan('Memeriksa...');
+  try { await api('login', { password: $('sandi').value }); $('sandi').value = ''; pesan(''); await buka(); }
+  catch (err) { pesan(err.message); }
+};
+$('simpan').onclick = async () => {
+  if (!Object.keys(ubah).length) return pesan('Belum ada yang diubah.');
+  if (ubah.nomor_wa) {
+    const lagi = prompt('Nomor WA booking akan diganti. Ketik ulang nomor barunya:');
+    if (lagi === null || lagi.replace(/\D/g, '') !== ubah.nomor_wa.replace(/\D/g, '')) return pesan('Nomor tidak sama, belum disimpan.');
+  }
+  try { await api('simpan', { isi: ubah }); ubah = {}; await muat(); gambar(); pesan('Tersimpan.'); }
+  catch (err) {
+    pesan(err.message);
+    if (err.status === 401) { $('login').hidden = false; $('panel').hidden = true; $('kaki').hidden = true; }
+  }
+};
+$('keluar').onclick = async () => { await api('logout', {}).catch(() => {}); location.reload(); };
+// Masih punya sesi? Langsung buka.
+api('riwayat').then(buka).catch(() => {});
+</script></body></html>
