@@ -6,6 +6,7 @@ button{border:1px solid #8F6B2E;background:#fff;color:#8F6B2E;border-radius:20px
 nav{display:flex;flex-wrap:wrap;gap:6px}label{display:block;background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}
 input,textarea{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid #ddd;border-radius:8px;font:16px system-ui}
 small,.cat{color:#8F6B2E}footer{position:fixed;bottom:0;left:0;right:0;padding:10px;background:#faf7f2}footer button{display:block;width:100%;max-width:532px;margin:auto}[hidden]{display:none!important}
+label button{margin-top:6px;font-size:13px;padding:5px 12px}
 .c{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0}.kartu{border-top:1px solid #eee;padding:12px 0}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.grid div{position:relative}.grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
 .grid button{position:absolute;top:4px;right:4px;padding:2px 9px}.grid .urut{display:flex;gap:4px;margin:4px 0}.grid .urut button{position:static;flex:1}button:disabled{opacity:.35}
@@ -252,10 +253,17 @@ function deretFotoTentang() {
   return kotak;
 }
 
+// Tombol intip di tiap isian password
+function intip(i) {
+  const t = el('button', '👁 Lihat', { type: 'button', ariaLabel: 'Lihat password' });
+  t.onclick = () => { const tampil = i.type === 'password'; i.type = tampil ? 'text' : 'password'; t.textContent = tampil ? '🙈 Tutup' : '👁 Lihat'; };
+  i.after(t);
+}
+
 // ---- Akun ----
 function gambarAkun() {
   const f = el('form');
-  const isian = (label, atr) => { const l = el('label', label), i = el('input', '', { required: true, autocapitalize: 'none', ...atr }); l.append(i); f.append(l); return i; };
+  const isian = (label, atr) => { const l = el('label', label), i = el('input', '', { required: true, autocapitalize: 'none', ...atr }); l.append(i); f.append(l); if (atr.type === 'password') intip(i); return i; };
   const idLama = isian('ID sekarang (kosongkan kalau belum pernah bikin)', { required: false, autocomplete: 'username' });
   const lama = isian('Password sekarang', { type: 'password', autocomplete: 'current-password' });
   const idBaru = isian('ID baru', { autocomplete: 'off' });
@@ -393,6 +401,7 @@ async function buka() {
   gambar();
 }
 
+intip($('sandi'));
 $('login').onsubmit = async e => {
   e.preventDefault();
   pesan('Memeriksa...');
