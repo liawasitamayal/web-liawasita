@@ -8,7 +8,8 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:9px;border:1px so
 small,.cat{color:#8F6B2E}footer{position:fixed;bottom:0;left:0;right:0;padding:10px;background:#faf7f2}footer button{display:block;width:100%;max-width:532px;margin:auto}[hidden]{display:none!important}
 .c{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0}.kartu{border-top:1px solid #eee;padding:12px 0}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.grid div{position:relative}.grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
-.grid button{position:absolute;top:4px;right:4px;padding:2px 9px}#pesan{position:sticky;bottom:70px;background:#faf7f2}
+.grid button{position:absolute;top:4px;right:4px;padding:2px 9px}.grid .urut{display:flex;gap:4px;margin:4px 0}.grid .urut button{position:static;flex:1}button:disabled{opacity:.35}
+.batang{display:flex;gap:2px;height:120px;align-items:flex-end}.batang i{flex:1;background:#D8B878;border-radius:3px 3px 0 0;min-height:1px}#pesan{position:sticky;bottom:70px;background:#faf7f2}
 summary{cursor:pointer;background:#fff;border:1px solid #8F6B2E;border-radius:12px;padding:14px;margin:8px 0;font-weight:600}details label{margin-left:8px}
 </style></head><body><main>
 <h1>Admin</h1>
@@ -18,8 +19,8 @@ summary{cursor:pointer;background:#fff;border:1px solid #8F6B2E;border-radius:12
 </main><footer id="kaki" hidden><button class="utama" id="simpan">Simpan</button></footer>
 <script>
 const $ = id => document.getElementById(id);
-const TAB = ['Teks', 'Harga', 'WA', 'FAQ', 'Foto', 'Leads', 'Lainnya'];
-let galeri = { slideshow: [], portofolio: [] }, tentangBawaan = '';
+const TAB = ['Teks', 'Harga', 'WA', 'FAQ', 'Foto', 'Video', 'Testimoni', 'Leads', 'Statistik', 'Lainnya'];
+let galeri = { slideshow: [], portofolio: [], video: [] }, tentangBawaan = '';
 const ubahGaleri = new Set();
 const CATATAN = {
   Harga: 'Ubah juga harga di aplikasi. Aplikasi tidak ikut berubah.',
@@ -76,6 +77,8 @@ async function muat() {
   }
   // null = Sheet tidak terbaca. Jangan bisa disimpan, supaya foto lama tidak tertimpa daftar kosong.
   galeri = { slideshow: slide && slide.filter(u => String(u).startsWith('https://') || String(u).startsWith('/foto/')), portofolio: porto };
+  const video = dbFoto.video || await dariSheet('video');
+  galeri.video = video && video.map(v => ({ ...v }));
   kelompok = Object.fromEntries(TAB.map(t => [t, []]));
   for (const k of Object.keys(nilai)) {
     if (k === 'foto_tentang_transparan') continue; // diatur di tab Foto
@@ -122,7 +125,10 @@ function gambar() {
   $('riwayat').replaceChildren();
   if (tab === 'Foto') gambarFoto();
   if (tab === 'Leads') gambarLeads();
-  $('kaki').hidden = tab === 'Leads';
+  if (tab === 'Video') gambarVideo();
+  if (tab === 'Testimoni') gambarUlasan();
+  if (tab === 'Statistik') gambarStatistik();
+  $('kaki').hidden = ['Leads', 'Testimoni', 'Statistik'].includes(tab);
   if (tab === 'WA') api('riwayat').then(d => d.forEach(r => {
     const p = document.createElement('small');
     p.style.display = 'block';
@@ -178,6 +184,13 @@ function deretFoto(daftar, nama) {
     const x = el('button', '✕', { ariaLabel: 'Hapus foto' });
     x.onclick = () => { daftar.splice(n, 1); ubahGaleri.add(nama); gambar(); };
     kotak.append(el('img', '', { src: alamat(u), loading: 'lazy' }), x);
+    const urut = el('p', '', { className: 'urut' });
+    for (const [arah, simbol] of [[-1, '◀'], [1, '▶']]) {
+      const t = el('button', simbol, { ariaLabel: arah < 0 ? 'Geser ke depan' : 'Geser ke belakang', disabled: !(n + arah in daftar) });
+      t.onclick = () => { [daftar[n], daftar[n + arah]] = [daftar[n + arah], daftar[n]]; ubahGaleri.add(nama); gambar(); };
+      urut.append(t);
+    }
+    kotak.append(urut);
     g.append(kotak);
   });
   return g;
@@ -235,6 +248,68 @@ function deretFotoTentang() {
   d.append(el('img', '', { src: alamat(nilai.foto_tentang_transparan) }), x);
   kotak.append(d);
   return kotak;
+}
+
+// ---- Video ----
+function gambarVideo() {
+  if (!galeri.video) return $('isi').append(el('p', 'Video lama tidak terbaca. Muat ulang halaman.'));
+  const berubah = () => ubahGaleri.add('video');
+  galeri.video.forEach((v, n) => {
+    const d = el('section', '', { className: 'c' });
+    const link = el('input', '', { value: v.link, placeholder: 'Link YouTube', type: 'url' });
+    const judul = el('input', '', { value: v.judul || '', placeholder: 'Judul video' });
+    link.oninput = () => { v.link = link.value.trim(); berubah(); };
+    judul.oninput = () => { v.judul = judul.value; berubah(); };
+    const sembunyi = el('button', v.sembunyi ? 'Tampilkan' : 'Sembunyikan');
+    sembunyi.onclick = () => { v.sembunyi = !v.sembunyi; berubah(); gambar(); };
+    const hapus = el('button', 'Hapus');
+    hapus.onclick = () => { if (confirm('Hapus video ini dari daftar?')) { galeri.video.splice(n, 1); berubah(); gambar(); } };
+    d.append(link, judul, el('small', v.sembunyi ? 'Disembunyikan dari web' : ''), el('br'), sembunyi, hapus);
+    $('isi').append(d);
+  });
+  const baru = el('button', '+ Tambah video');
+  baru.onclick = () => { galeri.video.push({ link: '', judul: '' }); berubah(); gambar(); };
+  $('isi').append(baru);
+}
+
+// ---- Testimoni: langsung berlaku, tanpa tombol Simpan ----
+async function gambarUlasan() {
+  const wadah = el('div', 'Mengambil ulasan...');
+  $('isi').append(wadah);
+  try {
+    const { baris } = await api('ulasan');
+    const [kepala, ...data] = baris, kol = nama => kepala.indexOf(nama);
+    wadah.textContent = data.length ? '' : 'Belum ada ulasan.';
+    // Yang terbaru di atas. Nomor baris Sheet = urutan + 2.
+    data.map((r, i) => [r, i + 2]).reverse().forEach(([r, nomor]) => {
+      let tayang = /^(true|benar)$/i.test(r[kol('Tayang')]);
+      const d = el('section', '', { className: 'c' }), status = el('small'), t = el('button');
+      const tulis = () => { status.textContent = tayang ? '✅ Tayang di web' : '⏳ Belum tayang'; t.textContent = tayang ? 'Sembunyikan' : '✓ Tayangkan'; };
+      t.onclick = async () => {
+        t.disabled = true;
+        try { await api('ulasan', { baris: nomor, waktu: r[0], tayang: !tayang }); tayang = !tayang; tulis(); pesan('Tersimpan.'); }
+        catch (err) { pesan(err.message); }
+        t.disabled = false;
+      };
+      tulis();
+      d.append(status, el('h3', r[kol('Nama')]), el('small', `${r[kol('Layanan')]} · ${r[kol('Rating')]} · tampilkan nama: ${r[kol('Tampilkan Nama')]}`), el('p', r[kol('Ulasan')]), t);
+      wadah.append(d);
+    });
+  } catch (err) { wadah.textContent = err.message; }
+}
+
+// ---- Statistik ----
+async function gambarStatistik() {
+  const wadah = el('section', 'Mengambil data...', { className: 'c' });
+  $('isi').append(wadah);
+  try {
+    const hari = await api('statistik');
+    const jumlah = n => hari.slice(-n).reduce((s, h) => s + h.jumlah, 0), puncak = Math.max(1, ...hari.map(h => h.jumlah));
+    const batang = el('div', '', { className: 'batang' });
+    batang.append(...hari.map(h => el('i', '', { title: h.hari + ': ' + h.jumlah, style: `height:${h.jumlah / puncak * 100}%` })));
+    wadah.replaceChildren(el('h3', 'Kunjungan 30 hari'), el('p', `Hari ini ${jumlah(1)} · 7 hari ${jumlah(7)} · 30 hari ${jumlah(30)}`), batang,
+      el('small', `${hari[0].hari} sampai ${hari[29].hari}. Perkiraan: dihitung sekali per buka browser, termasuk kunjungan lu sendiri.`));
+  } catch (err) { wadah.textContent = err.message; }
 }
 
 // ---- Leads: data klien, hanya diambil saat tombol dipencet ----

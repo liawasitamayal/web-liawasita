@@ -1009,8 +1009,8 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
   </script>
 
 <script>
-    fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=video')
-      .then(r => r.json())
+    window.galeriAdmin
+      .then(g => g.video || fetch(GOOGLE_SHEETS_WEBAPP_URL + '?jenis=video').then(r => r.json()))
       .then(list => list.forEach(v => {
         const m = String(v.link).match(/(?:shorts\/|youtu\.be\/|[?&]v=)([\w-]{11})/);
         if (!m) return;
@@ -1189,6 +1189,15 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
         })
         .catch(err => console.error('Slideshow:', err));
     })();
+  </script>
+<script>
+    // Hitung kunjungan, sekali per sesi browser. Tidak menyimpan data pengunjung.
+    try {
+      if (!sessionStorage.getItem('dihitung')) {
+        sessionStorage.setItem('dihitung', '1');
+        fetch('/api/kunjungan', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+      }
+    } catch (e) {}
   </script>
 </body>
 </html>

@@ -21,7 +21,8 @@ async function siapkan(db) {
     'CREATE TABLE IF NOT EXISTS sesi (token TEXT PRIMARY KEY, sandi TEXT, habis INTEGER)',
     'CREATE TABLE IF NOT EXISTS gagal (ip TEXT, waktu INTEGER)',
     'CREATE TABLE IF NOT EXISTS foto (id TEXT PRIMARY KEY, tipe TEXT, data BLOB, waktu INTEGER)',
-    'CREATE TABLE IF NOT EXISTS galeri (nama TEXT PRIMARY KEY, data TEXT NOT NULL)'
+    'CREATE TABLE IF NOT EXISTS galeri (nama TEXT PRIMARY KEY, data TEXT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS kunjungan (hari TEXT PRIMARY KEY, jumlah INTEGER NOT NULL)'
   ].map(q => db.prepare(q)));
   siap = true;
 }
@@ -85,17 +86,20 @@ async function simpan(env, badan) {
 
 async function bacaGaleri(db) {
   const { results } = await db.prepare('SELECT nama,data FROM galeri').all();
-  return { slideshow: null, portofolio: null, ...Object.fromEntries(results.map(r => [r.nama, JSON.parse(r.data)])) };
+  return { slideshow: null, portofolio: null, video: null, ...Object.fromEntries(results.map(r => [r.nama, JSON.parse(r.data)])) };
 }
 
 const urlSah = daftar => Array.isArray(daftar) && daftar.length <= 100 && daftar.every(u => typeof u === 'string' && FOTO.test(u));
 const teksSah = (t, maks) => typeof t === 'string' && t.length <= maks;
+const YOUTUBE = /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/\S{0,200}(shorts\/|youtu\.be\/|[?&]v=)[\w-]{11}|^https:\/\/youtu\.be\/[\w-]{11}/;
 
 async function simpanGaleri(env, { nama, data }) {
   const sah = nama === 'slideshow' ? urlSah(data)
+    : nama === 'video' ? Array.isArray(data) && data.length <= 30 &&
+      data.every(v => v && teksSah(v.link, 250) && YOUTUBE.test(v.link) && teksSah(v.judul, 100))
     : nama === 'portofolio' && Array.isArray(data) && data.length <= 30 &&
       data.every(k => k && teksSah(k.judul, 100) && k.judul.trim() && teksSah(k.deskripsi, 500) && urlSah(k.foto));
-  if (!sah) return json({ pesan: 'Data foto tidak valid. Tiap kartu wajib punya judul.' }, 400);
+  if (!sah) return json({ pesan: nama === 'video' ? 'Link harus dari YouTube.' : 'Data foto tidak valid. Tiap kartu wajib punya judul.' }, 400);
   await env.DB.prepare('INSERT INTO galeri VALUES (?1,?2) ON CONFLICT(nama) DO UPDATE SET data=?2').bind(nama, JSON.stringify(data)).run();
   // Buang foto unggahan yang sudah tidak dipakai. Yang baru (kurang dari sehari) dibiarkan.
   await env.DB.prepare(`DELETE FROM foto WHERE waktu<?
@@ -115,15 +119,18 @@ async function unggah(req, env) {
   return json({ url: '/foto/' + id });
 }
 
-// Leads tetap di Sheet. Diambil lewat Apps Script memakai rahasia LEADS_KUNCI, tidak disimpan di database.
-async function leads(env) {
+// Leads dan ulasan tetap di Sheet. Diakses lewat Apps Script memakai rahasia LEADS_KUNCI, tidak disimpan di database.
+async function sheet(env, param) {
   if (!env.LEADS_KUNCI || env.LEADS_KUNCI.length < 20 || !env.SHEET_URL)
     return json({ pesan: 'Rahasia LEADS_KUNCI belum disetel di Cloudflare (minimal 20 karakter).' }, 503);
-  const r = await fetch(env.SHEET_URL + '?jenis=leads&kunci=' + encodeURIComponent(env.LEADS_KUNCI)).catch(() => null);
+  const r = await fetch(env.SHEET_URL + '?' + new URLSearchParams({ ...param, kunci: env.LEADS_KUNCI })).catch(() => null);
   const d = r && await r.json().catch(() => null);
-  if (!d?.ok || !Array.isArray(d.baris)) return json({ pesan: 'Sheet menolak. Cek kode Apps Script dan kunci ADMIN_KUNCI.' }, 502);
-  return json({ baris: d.baris });
+  if (!d?.ok) return json({ pesan: 'Sheet menolak. Cek kode Apps Script (Terapkan versi baru) dan kunci ADMIN_KUNCI.' }, 502);
+  return json(d);
 }
+
+// Tanggal menurut WIB
+const hariIni = (mundur = 0) => new Date(Date.now() + 7 * 3600000 - mundur * 86400000).toISOString().slice(0, 10);
 
 export default {
   async fetch(req, env) {
@@ -143,6 +150,7 @@ export default {
       if (rute === 'GET /api/galeri') {
         const g = await bacaGaleri(env.DB);
         if (g.portofolio) g.portofolio = g.portofolio.filter(k => !k.sembunyi);
+        if (g.video) g.video = g.video.filter(v => !v.sembunyi);
         return json(g);
       }
       if (rute === 'GET /api/galeri-admin') {
@@ -160,7 +168,17 @@ export default {
       }
       if (rute === 'GET /api/leads') {
         if (!await sudahMasuk(req, env)) return json({ pesan: 'Belum masuk.' }, 401);
-        return await leads(env);
+        return await sheet(env, { jenis: 'leads' });
+      }
+      if (rute === 'GET /api/ulasan') {
+        if (!await sudahMasuk(req, env)) return json({ pesan: 'Belum masuk.' }, 401);
+        return await sheet(env, { jenis: 'ulasan' });
+      }
+      if (rute === 'GET /api/statistik') {
+        if (!await sudahMasuk(req, env)) return json({ pesan: 'Belum masuk.' }, 401);
+        const { results } = await env.DB.prepare('SELECT hari,jumlah FROM kunjungan WHERE hari>=? ORDER BY hari').bind(hariIni(29)).all();
+        const peta = Object.fromEntries(results.map(r => [r.hari, r.jumlah]));
+        return json(Array.from({ length: 30 }, (_, i) => ({ hari: hariIni(29 - i), jumlah: peta[hariIni(29 - i)] || 0 })));
       }
       if (req.method !== 'POST') return json({ pesan: 'Tidak ada.' }, 404);
       if (req.headers.get('Origin') !== url.origin) return json({ pesan: 'Ditolak.' }, 403);
@@ -170,10 +188,18 @@ export default {
       }
       const badan = await req.json().catch(() => null);
       if (!badan) return json({ pesan: 'Isian rusak.' }, 400);
+      if (rute === 'POST /api/kunjungan') {
+        if (!env.PREVIEW) await env.DB.prepare('INSERT INTO kunjungan VALUES (?,1) ON CONFLICT(hari) DO UPDATE SET jumlah=jumlah+1').bind(hariIni()).run();
+        return json({ ok: true });
+      }
       if (rute === 'POST /api/login') return await masuk(req, env, badan);
       if (!await sudahMasuk(req, env)) return json({ pesan: 'Belum masuk.' }, 401);
       if (rute === 'POST /api/simpan') return await simpan(env, badan);
       if (rute === 'POST /api/galeri') return await simpanGaleri(env, badan);
+      if (rute === 'POST /api/ulasan') {
+        if (!Number.isInteger(badan.baris) || badan.baris < 2 || !teksSah(badan.waktu, 50)) return json({ pesan: 'Isian tidak dikenal.' }, 400);
+        return await sheet(env, { jenis: 'ulasan_set', baris: badan.baris, waktu: badan.waktu, tayang: badan.tayang ? '1' : '0' });
+      }
       if (rute === 'POST /api/logout') {
         await env.DB.prepare('DELETE FROM sesi').run(); // keluar dari semua perangkat
         return json({ ok: true }, 200, { 'Set-Cookie': kukis('', 0) });

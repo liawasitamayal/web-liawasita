@@ -23,7 +23,7 @@
   // Link preview untuk tiap branch / pull request.
   "preview_urls": true,
   "previews": {
-    "vars": { "SHEET_URL": "https://script.google.com/macros/s/AKfycbz-ziuFSYKGQcsDr6KNyQI4Uwz2xWfgjTh-FwOhpdA5ao0IOOxg2uMPKfIfZxmx4wvpdQ/exec" },
+    "vars": { "PREVIEW": "1", "SHEET_URL": "https://script.google.com/macros/s/AKfycbz-ziuFSYKGQcsDr6KNyQI4Uwz2xWfgjTh-FwOhpdA5ao0IOOxg2uMPKfIfZxmx4wvpdQ/exec" },
     "d1_databases": [{ "binding": "DB", "database_name": "web-liawasita-db", "database_id": "bcfda5cb-7a0c-4f18-869d-04db95079c03" }]
   }
 }
