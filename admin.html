@@ -19,7 +19,7 @@ summary{cursor:pointer;background:#fff;border:1px solid #8F6B2E;border-radius:12
 <script>
 const $ = id => document.getElementById(id);
 const TAB = ['Teks', 'Harga', 'WA', 'FAQ', 'Foto', 'Leads', 'Lainnya'];
-let galeri = { slideshow: [], portofolio: [] };
+let galeri = { slideshow: [], portofolio: [] }, tentangBawaan = '';
 const ubahGaleri = new Set();
 const CATATAN = {
   Harga: 'Ubah juga harga di aplikasi. Aplikasi tidak ikut berubah.',
@@ -42,6 +42,8 @@ const pesan = t => { $('pesan').textContent = t; };
 async function muat() {
   const html = await (await fetch('/', { cache: 'no-store' })).text();
   const web = new DOMParser().parseFromString(html, 'text/html');
+  const src = web.getElementById('fotoTentang')?.getAttribute('src');
+  tentangBawaan = src ? '/' + src.replace(/^\//, '') : '';
   const sheetUrl = /https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.exec(html)?.[0];
   const sheet = sheetUrl ? await fetch(sheetUrl + '?jenis=teks').then(r => r.json()).catch(() => null) : {};
   const db = await api('teks');
@@ -190,6 +192,11 @@ function gambarFoto() {
   };
   const tentang = bagian('Foto Tentang', 'Satu foto di bagian Tentang. Pakai PNG tanpa latar.');
   if (nilai.foto_tentang_transparan) tentang.append(deretFotoTentang());
+  else if (tentangBawaan) {
+    const g = el('div', '', { className: 'grid' });
+    g.append(el('img', '', { src: tentangBawaan }));
+    tentang.append(el('p', 'Yang tampil sekarang: foto bawaan web.'), g);
+  }
   tentang.append(tombolUnggah('Ganti foto', false, true, ([u]) => aturTentang(u)));
 
   const slide = bagian('Slideshow atas', 'Foto besar yang berganti di paling atas web.');
