@@ -11,10 +11,16 @@
   "build": {
     "command": "npx --yes tailwindcss@3.4.17 -c tailwind.config.js -i tailwind.sumber.css -o gaya.css || echo 'PERINGATAN: gaya.css gagal dibuat ulang, memakai versi di repo'"
   },
+  "main": "worker.js",
+  // Database isi web yang diubah lewat /admin
+  "d1_databases": [{ "binding": "DB", "database_name": "web-liawasita-db", "database_id": "bcfda5cb-7a0c-4f18-869d-04db95079c03" }],
   "assets": {
+    "binding": "ASSETS",
     "directory": "."
   },
   // Link preview untuk tiap branch / pull request.
   "preview_urls": true,
-  "previews": {}
+  "previews": {
+    "d1_databases": [{ "binding": "DB", "database_name": "web-liawasita-db", "database_id": "bcfda5cb-7a0c-4f18-869d-04db95079c03" }]
+  }
 }
