@@ -614,11 +614,12 @@ function tampilStatistik(wadah, { hariIni, data }) {
     const tr = el('tr'); tr.append(el('td', nama(k)), el('td', angka(n))); tabel.append(tr);
   });
   rinci.append(el('h3', 'Rincian'), tabel);
-  // Daftar panjang dilipat supaya halaman tidak memanjang
-  const lebih = [...tabel.rows].slice(7);
+  // Paling banyak 100 baris: 50 dulu, sisanya lewat tombol
+  [...tabel.rows].slice(100).forEach(tr => tr.remove());
+  const lebih = [...tabel.rows].slice(50);
   if (lebih.length) {
     lebih.forEach(tr => { tr.hidden = true; });
-    const t = el('button', `Lihat semua (${tabel.rows.length} baris)`, { type: 'button' });
+    const t = el('button', `Tampilkan ${lebih.length} baris lagi`, { type: 'button' });
     t.onclick = () => { lebih.forEach(tr => { tr.hidden = false; }); t.remove(); };
     rinci.append(t);
   }
