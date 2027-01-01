@@ -13,7 +13,8 @@ small,.cat{color:#8F6B2E}footer{position:fixed;bottom:0;left:0;right:0;padding:1
 summary{cursor:pointer;background:#fff;border:1px solid #8F6B2E;border-radius:12px;padding:14px;margin:8px 0;font-weight:600}details label{margin-left:8px}
 </style></head><body><main>
 <h1>Admin</h1>
-<form id="login"><label>Password<input type="password" id="sandi" autocomplete="current-password" required></label><button class="utama">Masuk</button></form>
+<p id="memuat">Memuat...</p>
+<form id="login" hidden><label>Password<input type="password" id="sandi" autocomplete="current-password" required></label><button class="utama">Masuk</button></form>
 <div id="panel" hidden><nav id="nav"></nav><p class="cat" id="catatan"></p><div id="isi"></div><div id="riwayat"></div><p><button id="keluar">Keluar (semua perangkat)</button></p></div>
 <p id="pesan" role="status"></p>
 </main><footer id="kaki" hidden><button class="utama" id="simpan">Simpan</button></footer>
@@ -46,8 +47,10 @@ async function muat() {
   const src = web.getElementById('fotoTentang')?.getAttribute('src');
   tentangBawaan = src ? '/' + src.replace(/^\//, '') : '';
   const sheetUrl = /https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.exec(html)?.[0];
-  const sheet = sheetUrl ? await fetch(sheetUrl + '?jenis=teks').then(r => r.json()).catch(() => null) : {};
-  const db = await api('teks');
+  const dariSheet = jenis => sheetUrl ? fetch(sheetUrl + '?jenis=' + jenis).then(r => r.json()).catch(() => null) : Promise.resolve([]);
+  const [sheet, db, dbFoto, sSlide, sPorto, sVideo] = await Promise.all([
+    sheetUrl ? dariSheet('teks') : {}, api('teks'), api('galeri-admin'), dariSheet('slideshow'), dariSheet('portofolio'), dariSheet('video')
+  ]);
   const bawaan = {};
   web.querySelectorAll('[data-teks]').forEach(e => { bawaan[e.dataset.teks] ??= e.textContent.trim(); });
   const namaPaket = new Set([...web.querySelectorAll('input[name=pilih_paket]')].map(i => i.value));
@@ -59,12 +62,10 @@ async function muat() {
   for (const sumber of [sheet || {}, db]) for (const [k, v] of Object.entries(sumber)) if (k in nilai && String(v).trim()) nilai[k] = String(v);
   awal = { ...nilai };
   // Foto: dari database. Kalau belum pernah disimpan, diambil dari Sheet.
-  const dbFoto = await api('galeri-admin');
-  const dariSheet = jenis => sheetUrl ? fetch(sheetUrl + '?jenis=' + jenis).then(r => r.json()).catch(() => null) : [];
-  const slide = dbFoto.slideshow || await dariSheet('slideshow');
+  const slide = dbFoto.slideshow || sSlide;
   let porto = dbFoto.portofolio;
   if (!porto) {
-    const baris = await dariSheet('portofolio');
+    const baris = sPorto;
     if (baris) {
       const grup = new Map();
       baris.filter(f => f.foto).forEach(f => {
@@ -77,7 +78,7 @@ async function muat() {
   }
   // null = Sheet tidak terbaca. Jangan bisa disimpan, supaya foto lama tidak tertimpa daftar kosong.
   galeri = { slideshow: slide && slide.filter(u => String(u).startsWith('https://') || String(u).startsWith('/foto/')), portofolio: porto };
-  const video = dbFoto.video || await dariSheet('video');
+  const video = dbFoto.video || sVideo;
   galeri.video = video && video.map(v => ({ ...v }));
   kelompok = Object.fromEntries(TAB.map(t => [t, []]));
   for (const k of Object.keys(nilai)) {
@@ -362,7 +363,10 @@ function xlsx(baris) {
 }
 
 async function buka() {
-  await muat();
+  $('login').hidden = true; $('memuat').hidden = false;
+  try { await muat(); }
+  catch (err) { $('login').hidden = false; throw err; }
+  finally { $('memuat').hidden = true; }
   $('login').hidden = true; $('panel').hidden = false; $('kaki').hidden = false;
   gambar();
 }
@@ -391,5 +395,6 @@ $('simpan').onclick = async () => {
 };
 $('keluar').onclick = async () => { await api('logout', {}).catch(() => {}); location.reload(); };
 // Masih punya sesi? Langsung buka.
-api('riwayat').then(buka).catch(() => {});
+api('riwayat').then(buka, err => { $('login').hidden = false; if (err.status !== 401) pesan(err.message); })
+  .catch(err => pesan(err.message)).finally(() => { $('memuat').hidden = true; });
 </script></body></html>
