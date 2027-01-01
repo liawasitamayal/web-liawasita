@@ -623,8 +623,9 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
 <!-- Daftar paket: hanya muncul dari tombol umum (chat admin, cek jadwal). Harganya ikut Sheet lewat kunci yang sama dengan daftar harga.
      value = nama paket yang dikirim ke Leads dan WhatsApp, harus sama dengan nama di tombol paket (dibaca aplikasi). -->
 <div class="hidden" id="pilihPaket">
-<span class="block text-xs font-semibold text-lux-goldLight mb-1.5" data-teks="popup_10">Jenis Layanan (opsional)</span>
-<button aria-controls="isiPaket" aria-expanded="false" class="baris buka-paket" id="bukaPaket" type="button"><span id="labelPaket"><b data-teks="popup_11">Lihat pilihan paket &amp; harga</b></span><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="M6 9l6 6 6-6"/></svg></button>
+<span class="block text-xs font-semibold text-lux-goldLight mb-1.5" data-teks="popup_10">Jenis Layanan *</span>
+<button aria-controls="isiPaket" aria-expanded="false" class="baris buka-paket" id="bukaPaket" type="button"><span id="labelPaket"><b data-teks="popup_11">Pilih paket &amp; lihat harga</b></span><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="M6 9l6 6 6-6"/></svg></button>
+<p class="hidden text-xs font-semibold mt-2" id="pilihKurang" role="alert" style="color:#FFB4A8">Pilih salah satu layanan dulu ya.</p>
 <div class="lipat" id="isiPaket"><div>
 <div aria-label="Jenis layanan" class="pilihan" role="radiogroup">
 <label><input name="pilih_paket" type="radio" value="Wedding - Makeup Only"/><span class="baris"><span><b>Wedding <span data-teks="pricelist_5">Makeup Only</span></b></span><span class="harga"><span data-teks="pricelist_7">Rp 5.000.000</span></span></span></label>
@@ -690,7 +691,7 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
     const bukaPaket = document.getElementById('bukaPaket');
     const labelPaket = document.getElementById('labelPaket');
     const labelAwal = labelPaket.firstElementChild;
-    let paketUmum = ''; // nama tombol umum, dikirim kalau klien tidak memilih layanan
+    const pilihKurang = document.getElementById('pilihKurang');
     const lipatPaket = buka => {
       bukaPaket.setAttribute('aria-expanded', buka);
       document.getElementById('isiPaket').classList.toggle('terbuka', buka);
@@ -699,21 +700,18 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
     // Layanan dipilih: tampil di baris pilihan, lalu daftarnya menutup sendiri
     pilihPaket.addEventListener('change', e => {
       leadPaketInput.value = e.target.value;
+      pilihKurang.classList.add('hidden');
       const baris = e.target.nextElementSibling;
       labelPaket.replaceChildren(baris.querySelector('b').cloneNode(true), baris.querySelector('.harga').cloneNode(true));
       setTimeout(() => lipatPaket(false), 250);
     });
-    // Ketuk layanan yang sudah terpilih: batal memilih
-    pilihPaket.addEventListener('pointerdown', e => {
-      const r = e.target.closest('label')?.querySelector('input');
-      if (r) r.dataset.tadi = r.checked ? '1' : '';
-    });
-    pilihPaket.addEventListener('click', e => {
-      if (e.target.name !== 'pilih_paket' || !e.target.dataset.tadi) return;
-      e.target.checked = false;
-      e.target.dataset.tadi = '';
-      leadPaketInput.value = paketUmum;
-      labelPaket.replaceChildren(labelAwal);
+    // Dari tombol umum, layanan wajib dipilih. Belum dipilih: daftar dibuka dan diberi peringatan.
+    document.getElementById('leadSubmitBtn').addEventListener('click', e => {
+      if (pilihPaket.classList.contains('hidden') || pilihPaket.querySelector('input:checked')) return;
+      e.preventDefault();
+      pilihKurang.classList.remove('hidden');
+      lipatPaket(true);
+      pilihPaket.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
     function openLeadModal(paketName) {
@@ -722,9 +720,9 @@ Di balik setiap penampilan pengantin, hadir tim asisten yang terlatih, ramah, da
       // Dari tombol paket: paketnya sudah jelas. Dari tombol umum: tampilkan daftar paket dan harga.
       const sudahPilih = [...pilihPaket.querySelectorAll('input')].some(r => r.value === paketName);
       pilihPaket.classList.toggle('hidden', sudahPilih);
-      paketUmum = paketName;
       pilihPaket.querySelectorAll('input').forEach(r => { r.checked = false; });
       labelPaket.replaceChildren(labelAwal);
+      pilihKurang.classList.add('hidden');
       lipatPaket(false);
       modal.classList.remove('hidden');
       modal.classList.add('flex');
