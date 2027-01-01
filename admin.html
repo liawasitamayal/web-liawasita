@@ -14,13 +14,13 @@ summary{cursor:pointer;background:#fff;border:1px solid #8F6B2E;border-radius:12
 </style></head><body><main>
 <h1>Admin</h1>
 <p id="memuat">Memuat...</p>
-<form id="login" hidden><label>Password<input type="password" id="sandi" autocomplete="current-password" required></label><button class="utama">Masuk</button></form>
+<form id="login" hidden><label>ID (kosongkan kalau belum pernah bikin)<input id="id" autocomplete="username" autocapitalize="none"></label><label>Password<input type="password" id="sandi" autocomplete="current-password" required></label><button class="utama">Masuk</button></form>
 <div id="panel" hidden><nav id="nav"></nav><p class="cat" id="catatan"></p><div id="isi"></div><div id="riwayat"></div><p><button id="keluar">Keluar (semua perangkat)</button></p></div>
 <p id="pesan" role="status"></p>
 </main><footer id="kaki" hidden><button class="utama" id="simpan">Simpan</button></footer>
 <script>
 const $ = id => document.getElementById(id);
-const TAB = ['Teks', 'Harga', 'WA', 'FAQ', 'Foto', 'Video', 'Testimoni', 'Leads', 'Statistik', 'Lainnya'];
+const TAB = ['Teks', 'Harga', 'WA', 'FAQ', 'Foto', 'Video', 'Testimoni', 'Leads', 'Statistik', 'Akun', 'Lainnya'];
 let galeri = { slideshow: [], portofolio: [], video: [] }, tentangBawaan = '';
 const ubahGaleri = new Set();
 const CATATAN = {
@@ -129,7 +129,8 @@ function gambar() {
   if (tab === 'Video') gambarVideo();
   if (tab === 'Testimoni') gambarUlasan();
   if (tab === 'Statistik') gambarStatistik();
-  $('kaki').hidden = ['Leads', 'Testimoni', 'Statistik'].includes(tab);
+  if (tab === 'Akun') gambarAkun();
+  $('kaki').hidden = ['Leads', 'Testimoni', 'Statistik', 'Akun'].includes(tab);
   if (tab === 'WA') api('riwayat').then(d => d.forEach(r => {
     const p = document.createElement('small');
     p.style.display = 'block';
@@ -249,6 +250,27 @@ function deretFotoTentang() {
   d.append(el('img', '', { src: alamat(nilai.foto_tentang_transparan) }), x);
   kotak.append(d);
   return kotak;
+}
+
+// ---- Akun ----
+function gambarAkun() {
+  const f = el('form');
+  const isian = (label, atr) => { const l = el('label', label), i = el('input', '', { required: true, autocapitalize: 'none', ...atr }); l.append(i); f.append(l); return i; };
+  const idLama = isian('ID sekarang (kosongkan kalau belum pernah bikin)', { required: false, autocomplete: 'username' });
+  const lama = isian('Password sekarang', { type: 'password', autocomplete: 'current-password' });
+  const idBaru = isian('ID baru', { autocomplete: 'off' });
+  const baru = isian('Password baru (minimal 12 karakter)', { type: 'password', autocomplete: 'new-password', minLength: 12 });
+  const ulang = isian('Ulangi password baru', { type: 'password', autocomplete: 'new-password' });
+  f.append(el('button', 'Ganti ID & password', { className: 'utama' }));
+  f.onsubmit = async e => {
+    e.preventDefault();
+    if (baru.value !== ulang.value) return pesan('Password baru tidak sama.');
+    try {
+      await api('akun', { idLama: idLama.value, sandiLama: lama.value, idBaru: idBaru.value, sandiBaru: baru.value });
+      f.reset(); pesan('ID dan password sudah diganti. Perangkat lain harus masuk lagi.');
+    } catch (err) { pesan(err.message); }
+  };
+  $('isi').append(el('p', 'Lupa ID atau password: ganti rahasia ADMIN_PASSWORD di Cloudflare, lalu masuk pakai itu.'), f);
 }
 
 // ---- Video ----
@@ -374,7 +396,7 @@ async function buka() {
 $('login').onsubmit = async e => {
   e.preventDefault();
   pesan('Memeriksa...');
-  try { await api('login', { password: $('sandi').value }); $('sandi').value = ''; pesan(''); await buka(); }
+  try { await api('login', { id: $('id').value, password: $('sandi').value }); $('sandi').value = ''; pesan(''); await buka(); }
   catch (err) { pesan(err.message); }
 };
 $('simpan').onclick = async () => {

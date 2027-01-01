@@ -20,6 +20,7 @@ async function siapkan(db) {
     'CREATE TABLE IF NOT EXISTS riwayat (id INTEGER PRIMARY KEY, kunci TEXT, lama TEXT, baru TEXT, waktu TEXT DEFAULT CURRENT_TIMESTAMP)',
     'CREATE TABLE IF NOT EXISTS sesi (token TEXT PRIMARY KEY, sandi TEXT, habis INTEGER)',
     'CREATE TABLE IF NOT EXISTS gagal (ip TEXT, waktu INTEGER)',
+    'CREATE TABLE IF NOT EXISTS akun (no INTEGER PRIMARY KEY, nama TEXT, garam TEXT, hash TEXT, rahasia TEXT)',
     'CREATE TABLE IF NOT EXISTS foto (id TEXT PRIMARY KEY, tipe TEXT, data BLOB, waktu INTEGER)',
     'CREATE TABLE IF NOT EXISTS galeri (nama TEXT PRIMARY KEY, data TEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS kunjungan (hari TEXT PRIMARY KEY, jumlah INTEGER NOT NULL)'
@@ -27,31 +28,75 @@ async function siapkan(db) {
   siap = true;
 }
 
+const acak = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
+// Password di database disimpan sebagai HMAC berkunci rahasia ADMIN_PASSWORD: isi database saja tidak cukup untuk menebaknya.
+async function kunciSandi(env, garam, sandi) {
+  const t = new TextEncoder();
+  const k = await crypto.subtle.importKey('raw', t.encode(env.ADMIN_PASSWORD), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, t.encode(garam + sandi)))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// Akun buatan admin berlaku selama rahasia ADMIN_PASSWORD tidak diganti.
+// Lupa ID atau password: ganti rahasia itu di Cloudflare, akun kembali ke awal.
+async function akun(env) {
+  const a = await env.DB.prepare('SELECT * FROM akun WHERE no=1').first();
+  return a && a.rahasia === await sidik(env.ADMIN_PASSWORD) ? a : null;
+}
+const tanda = async (env, a) => a ? a.hash : sidik(env.ADMIN_PASSWORD);
+async function cocok(env, a, id, sandi) {
+  if (!a) return await sidik(sandi) === await sidik(env.ADMIN_PASSWORD);
+  const benar = await kunciSandi(env, a.garam, sandi) === a.hash;
+  return id.trim().toLowerCase() === a.nama && benar;
+}
+
 async function sudahMasuk(req, env) {
   const token = /(?:^|;\s*)__Host-sesi=([a-f0-9]+)/.exec(req.headers.get('Cookie') || '')?.[1];
   if (!token || !env.ADMIN_PASSWORD) return false;
   return !!await env.DB.prepare('SELECT 1 FROM sesi WHERE token=? AND sandi=? AND habis>?')
-    .bind(await sidik(token), await sidik(env.ADMIN_PASSWORD), Date.now()).first();
+    .bind(await sidik(token), await tanda(env, await akun(env)), Date.now()).first();
 }
 
-async function masuk(req, env, badan) {
+async function sesiBaru(env) {
+  const token = acak(32);
+  await env.DB.prepare('INSERT INTO sesi VALUES (?,?,?)').bind(await sidik(token), await tanda(env, await akun(env)), Date.now() + UMUR * 1000).run();
+  return json({ ok: true }, 200, { 'Set-Cookie': kukis(token, UMUR) });
+}
+
+// Periksa ID + password dengan batas percobaan. Mengembalikan null kalau benar.
+async function tolak(req, env, id, sandi) {
   if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 12)
     return json({ pesan: 'Password admin belum disetel di Cloudflare (minimal 12 karakter).' }, 503);
   const ip = req.headers.get('CF-Connecting-IP') || '-';
   const sejak = Date.now() - 15 * 60 * 1000;
   const n = await env.DB.prepare('SELECT COUNT(*) semua, COALESCE(SUM(ip=?),0) ini FROM gagal WHERE waktu>?').bind(ip, sejak).first();
   if (n.ini >= 5 || n.semua >= 100) return json({ pesan: 'Terlalu banyak percobaan. Coba lagi 15 menit lagi.' }, 429);
-  if (await sidik(String(badan.password || '')) !== await sidik(env.ADMIN_PASSWORD)) {
-    await env.DB.prepare('INSERT INTO gagal VALUES (?,?)').bind(ip, Date.now()).run();
-    return json({ pesan: 'Password salah.' }, 401);
-  }
-  const token = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (await cocok(env, await akun(env), id, sandi)) return null;
+  await env.DB.prepare('INSERT INTO gagal VALUES (?,?)').bind(ip, Date.now()).run();
+  return json({ pesan: 'ID atau password salah.' }, 401);
+}
+
+async function masuk(req, env, badan) {
+  const salah = await tolak(req, env, String(badan.id || ''), String(badan.password || ''));
+  if (salah) return salah;
   await env.DB.batch([
     env.DB.prepare('DELETE FROM sesi WHERE habis<?').bind(Date.now()),
-    env.DB.prepare('DELETE FROM gagal WHERE waktu<?').bind(sejak),
-    env.DB.prepare('INSERT INTO sesi VALUES (?,?,?)').bind(await sidik(token), await sidik(env.ADMIN_PASSWORD), Date.now() + UMUR * 1000)
+    env.DB.prepare('DELETE FROM gagal WHERE waktu<?').bind(Date.now() - 15 * 60 * 1000)
   ]);
-  return json({ ok: true }, 200, { 'Set-Cookie': kukis(token, UMUR) });
+  return sesiBaru(env);
+}
+
+async function gantiAkun(req, env, badan) {
+  const nama = String(badan.idBaru || '').trim().toLowerCase(), sandi = String(badan.sandiBaru || '');
+  if (!/^[a-z0-9._-]{3,40}$/.test(nama)) return json({ pesan: 'ID 3-40 karakter: huruf, angka, titik, strip.' }, 400);
+  if (sandi.length < 12 || sandi.length > 200) return json({ pesan: 'Password baru minimal 12 karakter.' }, 400);
+  const salah = await tolak(req, env, String(badan.idLama || ''), String(badan.sandiLama || ''));
+  // 400, bukan 401, supaya halaman admin tidak menganggap sesi habis
+  if (salah) return salah.status === 401 ? json({ pesan: 'ID atau password lama salah.' }, 400) : salah;
+  const garam = acak(16);
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR REPLACE INTO akun VALUES (1,?,?,?,?)').bind(nama, garam, await kunciSandi(env, garam, sandi), await sidik(env.ADMIN_PASSWORD)),
+    env.DB.prepare('DELETE FROM sesi') // perangkat lain harus masuk lagi
+  ]);
+  return sesiBaru(env);
 }
 
 // Mengembalikan [nilai bersih, pesan salah]. Nilai kosong = hapus, web kembali ke nilai cadangan.
@@ -194,6 +239,7 @@ export default {
       }
       if (rute === 'POST /api/login') return await masuk(req, env, badan);
       if (!await sudahMasuk(req, env)) return json({ pesan: 'Belum masuk.' }, 401);
+      if (rute === 'POST /api/akun') return await gantiAkun(req, env, badan);
       if (rute === 'POST /api/simpan') return await simpan(env, badan);
       if (rute === 'POST /api/galeri') return await simpanGaleri(env, badan);
       if (rute === 'POST /api/ulasan') {
